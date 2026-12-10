@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Log</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('gl-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="description" content="Search any NBA player and see their current-season game log.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +22,15 @@ html{background:var(--bg)}
 body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background .6s}
 .n{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px) 56px}
-header{position:sticky;top:0;z-index:10;padding:16px 0 10px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);background:linear-gradient(var(--bg) 60%,transparent)}
-.search{position:relative;max-width:640px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:flex-start;gap:clamp(12px,3vw,28px);padding:16px 0 10px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);background:linear-gradient(var(--bg) 60%,transparent)}
+.search{position:relative;flex:1;max-width:640px;margin:0 auto}
+.logo{flex:none;width:96px;height:22px;margin-top:16px;background:var(--ink);-webkit-mask:url(logo.png) left center/contain no-repeat;mask:url(logo.png) left center/contain no-repeat;cursor:pointer;transition:background .3s}
+.mode{all:unset;flex:none;cursor:pointer;width:44px;height:44px;margin-top:5px;display:grid;place-items:center;border-radius:50%;color:var(--mute);transition:background .2s,color .2s}
+.mode:hover{background:var(--soft);color:var(--ink)}
+.mode:focus-visible,.logo:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mode svg{transition:transform .5s var(--ease)}
+.mode .sun{display:none}:root[data-theme=dark] .mode .sun{display:block}:root[data-theme=dark] .mode .moon{display:none}
+@media(max-width:600px){.logo{width:66px;height:16px;margin-top:19px}}
 .sbox{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 18px;border-radius:18px;background:color-mix(in srgb,var(--soft) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 8px 30px rgb(0 0 0/.12);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
 .sbox:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent)}
 .sbox>svg{flex:none;color:var(--mute);transition:color .3s}
@@ -133,6 +141,7 @@ main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
 <body>
 <div class="wrap">
   <header>
+    <a class="logo" href="./" role="img" aria-label="STAT home"></a>
     <div class="search" id="search">
       <div class="sbox">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -141,6 +150,10 @@ main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
       </div>
       <div class="drop" id="drop"><ul id="sugg" class="sugg" role="listbox"></ul></div>
     </div>
+    <button class="mode" id="mode" aria-label="Switch light or dark mode">
+      <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </header>
   <main id="main"><div class="msg rise">Type a player's name to see this season's game log.</div></main>
 </div>
@@ -337,7 +350,7 @@ function render(){
   let dragging=false;
   const yToV=cy=>{const {lo,hi,T,B}=geo;return lo+(B-cy)/(B-T)*(hi-lo)};
   const rel=e=>{const r=fig.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-  const scrub=e=>{if(!geo)return;const[cx]=rel(e);const h=Math.max(0,Math.min(geo.n-1,Math.floor(cx/geo.slot)));if(h!==hover){hover=h;paintHover()}};
+  const scrub=e=>{if(!geo)return;const[cx]=rel(e);const h=Math.max(0,Math.min(geo.n-1,Math.floor((cx-geo.off)/geo.slot)));if(h!==hover){hover=h;paintHover()}};
   fig.addEventListener('pointerdown',e=>{
     if(!geo)return;const[,cy]=rel(e);
     if(e.target.id==='hdl'||Math.abs(cy-geo.ty)<12){dragging=true;fig.classList.add('drag');fig.setPointerCapture(e.pointerId);hover=-1;paintHover();e.preventDefault();return}
@@ -407,12 +420,12 @@ function drawChart(animate,intro){
   const vals=list.map(g=>g[key]);
   let lo=Math.min(t,...vals),hi=Math.max(t,...vals);const pad=Math.max(1,(hi-lo)*.15);
   lo=mode==='bars'?0:Math.max(0,lo-pad);hi+=pad;
-  const T=18,B=H-28,PW=W-(W<520?40:52),slot=PW/n;
-  const x=i=>slot*(i+.5),y=v=>B-(v-lo)/((hi-lo)||1)*(B-T);
+  const T=40,B=H-28,PW=W-(W<520?40:52),slot=mode==='bars'?Math.min(PW/n,W<520?70:120):PW/n,off=mode==='bars'?(PW-slot*n)/2:0;
+  const x=i=>off+slot*(i+.5),y=v=>B-(v-lo)/((hi-lo)||1)*(B-T);
   const target=vals.map((v,i)=>[x(i),y(v)]),ty=y(t);
-  geo={n,slot,list,key,target,T,B,W,lo,hi,ty};
-  const k2=Math.min(n,W<520?3:5),lab=[];for(let j=0;j<k2;j++){const i=k2<2?0:Math.round(j*(n-1)/(k2-1));if(!lab.includes(i))lab.push(i)}
-  $('#xl').innerHTML=lab.map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0&&n>1?'start':i===n-1&&n>1?'end':'middle'}" ${i===0&&n>1?`dx="${-slot/2+2}"`:i===n-1&&n>1?`dx="${slot/2-2}"`:''}>${esc(fmtShort(list[i].date))}</text>`).join('');
+  geo={n,slot,off,list,key,target,T,B,W,lo,hi,ty};
+  const every=Math.max(1,Math.ceil(56/slot)),lab=[];for(let i=n-1;i>=0;i-=every)lab.push(i);
+  $('#xl').innerHTML=lab.map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(fmtShort(list[i].date))}</text>`).join('');
   const from=disp&&animate&&!RM.matches&&disp.mode===mode?target.map(([tx])=>[tx,sample(disp.pts,tx)]):null;
   const fromT=disp&&disp.mode===mode?disp.ty:ty;
   cancelAnimationFrame(anim);
@@ -464,7 +477,7 @@ function paintHover(){
     hd.setAttribute('fill',v>t?'var(--up)':'var(--down)');
     tip.innerHTML=`<b style="color:${v>t?'var(--up)':'var(--down)'}">${v} ${state.stat}</b> · ${esc(fmtShort(g.date))} ${g.atVs} ${esc(g.opp)} · ${esc(g.res)} ${esc(g.score)}`;
     tip.style.opacity=1;
-    const tw=tip.offsetWidth;tip.style.transform=`translate(${Math.max(0,Math.min(W-tw,px-tw/2))}px,${Math.max(-30,Math.min(py,B)-40)}px)`;
+    const tw=tip.offsetWidth;tip.style.transform=`translate(${Math.max(0,Math.min(W-tw,px-tw/2))}px,${Math.max(0,Math.min(py,B,geo.ty)-36)}px)`;
   }else{cross.style.opacity=0;hd.style.opacity=0;tip.style.opacity=0}
 }
 function drawTable(){
@@ -487,6 +500,9 @@ main.addEventListener('click',e=>{
   if(b.dataset.n)state.n=+b.dataset.n;else state.stat=b.dataset.stat;
   update();
 });
+
+/* ---------- theme ---------- */
+$('#mode').addEventListener('click',()=>{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('gl-theme',t)}catch(e){}$('#mode svg:not([style*=none])');$('#mode').animate?.([{transform:'rotate(-90deg) scale(.6)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'});if(disp)drawChart(false)});
 
 /* ---------- start ---------- */
 const startId=location.hash.slice(1).replace(/\D/g,'');
