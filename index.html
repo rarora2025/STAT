@@ -708,7 +708,7 @@ function chartSVG(sh,x0,y0,w,h,uid){
 function renderShot(sh,as={},uid='s'){
   const g=sh.games,vals=g.map(r=>r[3]),n=vals.length,t=sh.target,over=vals.filter(v=>v>t).length;
   const avg=n?(vals.reduce((a,b)=>a+b,0)/n).toFixed(1):'–',hi=n?Math.max(...vals):'–';
-  const P=k=>`translate(${sh.pos[k][0]} ${sh.pos[k][1]})`,HL=(x,y,w,h)=>`<rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="10 8"/>`;
+  const P=k=>`translate(${sh.pos[k][0]} ${sh.pos[k][1]})`,HL=(x,y,w,h)=>as.clean?'':`<rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="10 8"/>`;
   const nm=sh.name.split(' '),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const take=wrap(sh.take,24,4);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}"><defs>
@@ -737,7 +737,7 @@ let fontP;function fontCSS(){return fontP??=(async()=>{try{const css=await(await
   return out}catch(e){fontP=null;return''}})()}
 async function toPNG(sh){
   const [head,logo,font]=await Promise.all([sh.show.photo?toDataURL(headshot(sh.pid)).catch(()=>''):'',toDataURL('logo.png').catch(()=>''),fontCSS()]);
-  const url=URL.createObjectURL(new Blob([renderShot(sh,{head,logo,font},'x')],{type:'image/svg+xml'}));
+  const url=URL.createObjectURL(new Blob([renderShot(sh,{head,logo,font,clean:1},'x')],{type:'image/svg+xml'}));
   const img=new Image();img.src=url;await img.decode();
   const c=document.createElement('canvas');c.width=SW;c.height=SH;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);
   return new Promise(r=>c.toBlob(r,'image/png'));
@@ -823,7 +823,7 @@ function openGallery(){
   const m=modal('My STATSHOTs','<div class="grid" id="sgrid"></div>');
   const paint=()=>{const g=m.querySelector('#sgrid');
     if(!shots.length){g.outerHTML='<div class="empty2" id="sgrid">No STATSHOTs yet.</div>';return}
-    g.innerHTML=shots.map((sh,i)=>`<div class="tile" data-i="${i}">${renderShot(sh,{},'g'+i).replace('<svg ','<svg data-act="edit" ')}<div class="tt">${esc(sh.take||sh.name)}</div>
+    g.innerHTML=shots.map((sh,i)=>`<div class="tile" data-i="${i}">${renderShot(sh,{clean:1},'g'+i).replace('<svg ','<svg data-act="edit" ')}<div class="tt">${esc(sh.take||sh.name)}</div>
       <div class="ta"><button data-act="edit">Edit</button><button data-act="share">Share</button><button data-act="link">Link</button><button data-act="dl">Download</button><button data-act="del">Delete</button></div></div>`).join('')};
   paint();
   m.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const t=a.closest('.tile');if(!t)return;const sh=shots[+t.dataset.i];
@@ -833,7 +833,7 @@ function openGallery(){
     else if(act==='del'){shots.splice(+t.dataset.i,1);saveShots();paint();toast('Deleted')}});
 }
 function openShared(sh){
-  const m=modal('STATSHOT',`<div class="sbody" style="grid-template-columns:1fr"><div class="stage">${renderShot(sh,{},'v')}</div>
+  const m=modal('STATSHOT',`<div class="sbody" style="grid-template-columns:1fr"><div class="stage">${renderShot(sh,{clean:1},'v')}</div>
     <div class="sact" style="max-width:560px;margin:0 auto;width:100%"><button id="vsave">Save to my STATSHOTs</button><button id="vdl">Download</button><button class="pri" id="vopen">Open ${esc(sh.name)}</button></div></div>`);
   m.querySelector('#vdl').addEventListener('click',()=>download(sh));
   m.querySelector('#vsave').addEventListener('click',()=>{shots.unshift({...sh,id:Date.now().toString(36)});saveShots();toast('Saved');m.close()});
