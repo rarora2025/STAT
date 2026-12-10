@@ -41,22 +41,28 @@ header{padding:28px 0 18px}
 .avgs div{text-align:center}
 .avgs .big{font-size:30px;font-weight:700;line-height:1}
 .avgs span{display:block;font-size:13px;opacity:.85}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 10px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font:600 15px "Barlow Condensed",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,.search input:focus-visible,th button:focus-visible{outline:3px solid var(--team);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.chart{padding:18px 14px 10px}
-.bars{display:flex;align-items:flex-end;gap:4px;height:170px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.col i{display:block;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:var(--team);transform-origin:bottom;animation:grow .4s ease-out both}
-.col.L i{opacity:.45}
-.col b{font:600 13px "Barlow Condensed",sans-serif;margin-bottom:3px}
-.col em{font:500 11px Barlow,sans-serif;font-style:normal;color:var(--mute);margin-top:5px;white-space:nowrap}
-.legend{font-size:13px;color:var(--mute);margin-top:8px}
-@keyframes grow{from{transform:scaleY(0)}}
-@media(prefers-reduced-motion:reduce){.col i{animation:none}}
+.chart{margin-top:18px;padding:18px 18px 14px}
+.ctop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.quote .v{font:700 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.quote .v small{font-size:20px;font-weight:600;color:var(--mute);margin-left:6px}
+.quote .d{font:600 16px "Barlow Condensed",sans-serif;margin-top:4px;min-height:22px;font-variant-numeric:tabular-nums}
+.up{color:var(--win)}.down{color:var(--loss)}.flat{color:var(--mute)}
+.tabs{display:flex;gap:2px;background:light-dark(#eef0f3,#1f232a);border-radius:10px;padding:3px}
+.tab{font:600 15px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--mute);padding:8px 13px;border-radius:8px;cursor:pointer;min-height:38px}
+.tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.fig{position:relative;height:260px;margin:14px -6px 0;touch-action:pan-y}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:0;pointer-events:none;font:600 13px Barlow,sans-serif;color:var(--mute);white-space:nowrap;translate:-50% 0;transition:opacity .1s}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.range .chips{display:flex;gap:2px}
+.chip{font:600 15px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:38px;min-width:46px}
+.chip[aria-pressed=true]{background:light-dark(#eef0f3,#1f232a);color:var(--ink)}
+.chip:disabled{opacity:.35;cursor:default}
+.slide{flex:1 1 220px;display:flex;align-items:center;gap:12px}
+.slide output{font:600 15px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--lc,var(--team));height:28px;cursor:pointer}
+.tab:focus-visible,.chip:focus-visible,.search input:focus-visible,th button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--team);outline-offset:2px}
 .scroll{overflow-x:auto;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-weight:600;font-size:14px;color:var(--mute);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
@@ -73,9 +79,8 @@ tr.sep td{background:light-dark(#f7f8fa,#1b1f25);font:600 13px Barlow,sans-serif
 .msg{padding:50px 20px;text-align:center;color:var(--mute)}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--team);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 10px}
 @keyframes sp{to{transform:rotate(1turn)}}
-footer{color:var(--mute);font-size:13px;padding:22px 0 40px}
-footer a{color:inherit}
-@media(max-width:600px){.player{flex-direction:column;align-items:flex-start;padding-top:16px}.player img{order:-1;width:96px;height:70px;margin-bottom:-6px}.avgs .big{font-size:24px}.col em{display:none}.bars{gap:2px}}
+.pad{height:48px}
+@media(max-width:600px){.player{flex-direction:column;align-items:flex-start;padding-top:16px}.player img{order:-1;width:96px;height:70px;margin-bottom:-6px}.avgs .big{font-size:24px}.quote .v{font-size:36px}.fig{height:210px}.ctop{flex-direction:column-reverse}}
 </style>
 </head>
 <body>
@@ -89,7 +94,7 @@ footer a{color:inherit}
     </div>
   </header>
   <main id="main"><div class="msg">Type a player's name to see this season's game log.</div></main>
-  <footer>Data from ESPN's public stats feed. Current NBA season, regular season and playoffs.</footer>
+  <div class="pad"></div>
 </div>
 <script>
 {
@@ -98,7 +103,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=$('#q'),sugg=$('#sugg'),main=$('#main');
 const CHART=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm'],['PRA','pra']];
-let state={games:[],range:'all',stat:'PTS',player:null};
+let state={games:[],n:0,stat:'PTS',player:null};
 let items=[],sel=-1,timer,reqId=0;
 
 /* ---------- search ---------- */
@@ -137,7 +142,7 @@ async function load(id){
     const [aR,gR]=await Promise.all([fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}`),fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}/gamelog`)]);
     const a=(await aR.json()).athlete||{};const g=await gR.json();
     if(my!==reqId)return;
-    state.player=a;state.games=parseLog(g,a);state.range='all';
+    state.player=a;state.games=parseLog(g,a);state.n=state.games.length;hover=-1;
     try{localStorage.setItem('gl-last',JSON.stringify({id,name:a.displayName}))}catch(e){}
     location.hash=String(id).replace(/\D/g,'');
     const c=a.team?.color;document.documentElement.style.setProperty('--team',c?'#'+c:'#1d428a');
@@ -174,42 +179,116 @@ function parseLog(g,a){
 
 /* ---------- render ---------- */
 const fmtDate=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'});
-function shown(){const g=state.games;return state.range==='all'?g:g.slice(0,+state.range)}
-function avg(list,k){return list.length?(list.reduce((s,x)=>s+x[k],0)/list.length).toFixed(1):'–'}
+const fmtShort=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const PRESETS=[5,10,20];
+const shown=()=>state.games.slice(0,state.n);
+const mean=(l,k)=>l.length?l.reduce((s,x)=>s+x[k],0)/l.length:0;
+const avg=(l,k)=>l.length?mean(l,k).toFixed(1):'–';
+const keyOf=()=>CHART.find(c=>c[0]===state.stat)[1];
+let hover=-1;
 function render(){
-  const a=state.player,list=shown();
+  const a=state.player,G=state.games;
   const sub=[a.team?.displayName,a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).map(esc).join(' · ');
   const head=`<section class="player">
     <img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(a.id)}.png&w=350&h=254" onerror="this.style.display='none'">
     <div class="meta"><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div>
-    <div class="avgs">${[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm']].map(([l,k])=>`<div><div class="big">${avg(list,k)}</div><span>${l}</span></div>`).join('')}</div>
-  </section>`;
-  if(!state.games.length){main.innerHTML=head+'<div class="card msg" style="margin-top:22px">No games played yet this season.</div>';return}
-  const ranges=[['all',`All ${state.games.length}`],['10','Last 10'],['5','Last 5']].filter(([r])=>r==='all'||state.games.length>+r);
-  const ctrl=`<div class="bar">
-    <div class="chips" aria-label="Games">${ranges.map(([r,l])=>`<button class="chip" data-range="${r}" aria-pressed="${state.range===r}">${l}</button>`).join('')}</div>
-    <div class="chips" aria-label="Chart stat">${CHART.map(([l])=>`<button class="chip" data-stat="${l}" aria-pressed="${state.stat===l}">${l}</button>`).join('')}</div>
-  </div>`;
-  const key=CHART.find(c=>c[0]===state.stat)[1];
-  const chron=[...list].reverse();const max=Math.max(1,...chron.map(g=>g[key]));
-  const chart=`<div class="card chart"><div class="bars">${chron.map(g=>`<div class="col ${esc(g.res)}" title="${esc(fmtDate(g.date))} ${g.atVs} ${esc(g.opp)}: ${g[key]} ${state.stat}"><b>${g[key]}</b><i style="height:${Math.max(2,g[key]/max*100*0.82)}%"></i><em>${esc(g.opp)}</em></div>`).join('')}</div>
-    <div class="legend">${state.stat} by game, oldest to newest. Faded bars are losses. Average: ${avg(list,key)}</div></div>`;
-  const cols=[['Date'],['Opp'],['Result'],['MIN'],['PTS','points'],['REB','totalRebounds'],['AST','assists'],['FG'],['3PT','3pm'],['FT'],['STL'],['BLK'],['TO'],['PF']];
-  let lastP=null;
-  const rows=list.map(g=>{
-    let sep='';if(list.some(x=>x.playoff)&&g.playoff!==lastP){sep=`<tr class="sep"><td colspan="14">${g.playoff?'Playoffs':'Regular season'}</td></tr>`;lastP=g.playoff}
+    <div class="avgs" id="avgs"></div></section>`;
+  if(!G.length){main.innerHTML=head+'<div class="card msg" style="margin-top:18px">No games played yet this season.</div>';paintAvgs();return}
+  state.n=Math.min(Math.max(state.n||G.length,Math.min(2,G.length)),G.length);
+  main.innerHTML=head+`<section class="card chart">
+    <div class="ctop"><div class="quote"><div class="v" id="qv"></div><div class="d" id="qd"></div></div>
+      <div class="tabs" role="group" aria-label="Stat">${CHART.map(([l])=>`<button class="tab" data-stat="${l}">${l}</button>`).join('')}</div></div>
+    <div class="fig" id="fig"><svg id="svg" aria-label="Stat by game, line chart"></svg><div class="tip" id="tip"></div></div>
+    <div class="range">
+      <div class="chips" role="group" aria-label="Games">${PRESETS.map(p=>`<button class="chip" data-n="${p}" ${p>G.length?'disabled':''}>L${p}</button>`).join('')}<button class="chip" data-n="${G.length}">All</button></div>
+      <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${state.n}" aria-label="Number of recent games"><output id="rngo"></output></label>
+    </div></section>
+    <div class="card scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
+  const fig=$('#fig');
+  fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();const n=shown().length;if(n<2)return;const i=Math.round((e.clientX-r.left-PADX)/((r.width-2*PADX)/(n-1)));hover=Math.max(0,Math.min(n-1,i));drawChart()});
+  fig.addEventListener('pointerleave',()=>{hover=-1;drawChart()});
+  $('#rng').addEventListener('input',e=>{state.n=+e.target.value;update()});
+  if(window.__ro)window.__ro.disconnect();
+  window.__ro=new ResizeObserver(()=>drawChart());window.__ro.observe(fig);
+  update();
+}
+function paintAvgs(){const l=shown();const el=$('#avgs');if(el)el.innerHTML=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm']].map(([l2,k])=>`<div><div class="big">${avg(l,k)}</div><span>${l2}</span></div>`).join('')}
+function update(){
+  const G=state.games,n=state.n;
+  paintAvgs();
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stat===state.stat));
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+  const r=$('#rng');if(+r.value!==n)r.value=n;
+  $('#rngo').textContent=n===G.length?`All ${n} games`:`Last ${n} games`;
+  drawChart();drawTable();
+}
+const PADX=14;
+function smooth(p){ // monotone cubic
+  if(p.length<3)return'M'+p.map(q=>q.join(',')).join('L');
+  const n=p.length,dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+  let d=`M${p[0][0]},${p[0][1]}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${p[i][0]+h},${p[i][1]+t[i]*h} ${p[i+1][0]-h},${p[i+1][1]-t[i+1]*h} ${p[i+1][0]},${p[i+1][1]}`}
+  return d;
+}
+function drawChart(){
+  const svg=$('#svg');if(!svg)return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const key=keyOf(),list=[...shown()].reverse(),n=list.length;
+  const vals=list.map(g=>g[key]),ra=mean(list,key),sa=mean(state.games,key);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(1,(hi-lo)*.15);lo=Math.max(0,lo-pad);hi=hi+pad;
+  const T=26,B=H-24;
+  const x=i=>n<2?W/2:PADX+i*(W-2*PADX)/(n-1),y=v=>B-(v-lo)/(hi-lo||1)*(B-T);
+  const pts=vals.map((v,i)=>[+x(i).toFixed(1),+y(v).toFixed(1)]);
+  const diff=ra-sa,tone=n===state.games.length||Math.abs(diff)<.05?'flat':diff>0?'up':'down';
+  const col=tone==='up'?'var(--win)':tone==='down'?'var(--loss)':'var(--team)';
+  document.documentElement.style.setProperty('--lc',tone==='flat'?'var(--team)':tone==='up'?'#1f9d57':'#d6343b');
+  const line=smooth(pts),area=line+`L${pts[n-1][0]},${B}L${pts[0][0]},${B}Z`;
+  const ya=y(ra).toFixed(1);
+  // x labels: ~5 evenly spaced dates
+  const lab=[];const k=Math.min(n,W<520?3:5);for(let j=0;j<k;j++){const i=k<2?0:Math.round(j*(n-1)/(k-1));if(!lab.includes(i))lab.push(i)}
+  let h='';
+  h+=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+  h+=`<line x1="0" x2="${W}" y1="${ya}" y2="${ya}" stroke="var(--mute)" stroke-dasharray="3 5" stroke-width="1" opacity=".7"/>`;
+  h+=`<text x="${W-2}" y="${+ya-6}" text-anchor="end" font-size="12" fill="var(--mute)" font-family="Barlow">avg ${ra.toFixed(1)}</text>`;
+  h+=`<path d="${area}" fill="url(#gf)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(n<=30)h+=pts.map(([px,py],i)=>`<circle cx="${px}" cy="${py}" r="2.5" fill="var(--card)" stroke="${col}" stroke-width="1.5"/>`).join('');
+  h+=lab.map(i=>`<text x="${x(i)}" y="${H-4}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="12" fill="var(--mute)" font-family="Barlow">${esc(fmtShort(list[i].date))}</text>`).join('');
+  const tip=$('#tip'),qv=$('#qv'),qd=$('#qd');
+  if(hover>=0&&hover<n){
+    const g=list[hover],[px,py]=pts[hover];
+    h+=`<line x1="${px}" x2="${px}" y1="${T-6}" y2="${B}" stroke="var(--ink)" stroke-width="1" opacity=".35"/><circle cx="${px}" cy="${py}" r="6" fill="${col}" stroke="var(--card)" stroke-width="2.5"/>`;
+    tip.style.opacity=1;tip.style.left=Math.max(60,Math.min(W-60,px))+'px';tip.textContent=`${fmtShort(g.date)} ${g.atVs} ${g.opp}`;
+    qv.innerHTML=`${g[key]}<small>${state.stat}</small>`;
+    const dd=g[key]-ra;qd.className='d '+(dd>0?'up':dd<0?'down':'flat');
+    qd.textContent=`${dd>0?'+':''}${dd.toFixed(1)} vs ${n}-game avg · ${g.res} ${g.score}`;
+  }else{
+    tip.style.opacity=0;
+    qv.innerHTML=`${ra.toFixed(1)}<small>${state.stat} avg</small>`;
+    qd.className='d '+tone;
+    qd.textContent=n===state.games.length?`Season average · ${n} games`:`${diff>0?'+':''}${diff.toFixed(1)} vs season avg (${sa.toFixed(1)})`;
+  }
+  svg.innerHTML=h;
+}
+function drawTable(){
+  const list=shown();
+  const cols=[['Date'],['Opp'],['Result'],['MIN'],['PTS'],['REB'],['AST'],['FG'],['3PT'],['FT'],['STL'],['BLK'],['TO'],['PF']];
+  $('#th').innerHTML=`<tr>${cols.map(([l])=>{const id=l==='3PT'?'3PM':l;const s=CHART.some(c=>c[0]===id);return `<th${state.stat===id?' class="sel"':''}>${s?`<button data-stat="${id}">${l}</button>`:l}</th>`}).join('')}</tr>`;
+  let lastP=null;const hasP=list.some(x=>x.playoff);
+  $('#tb').innerHTML=list.map(g=>{
+    let sep='';if(hasP&&g.playoff!==lastP){sep=`<tr class="sep"><td colspan="14">${g.playoff?'Playoffs':'Regular season'}</td></tr>`;lastP=g.playoff}
     const c=k=>state.stat===k?' class="sel"':'';
     return sep+`<tr><td>${esc(fmtDate(g.date))}</td><td><span class="opp"><small>${g.atVs}</small>${g.logo?`<img alt="" src="${esc(g.logo)}">`:''}${esc(g.opp)}</span></td>
       <td><span class="${esc(g.res)}">${esc(g.res)}</span> ${esc(g.score)}</td><td>${esc(g.min)}</td>
       <td${c('PTS')}>${g.points}</td><td${c('REB')}>${g.totalRebounds}</td><td${c('AST')}>${g.assists}</td><td>${esc(g.fg)}</td><td${c('3PM')}>${esc(g.tp)}</td><td>${esc(g.ft)}</td>
       <td>${g.steals}</td><td>${g.blocks}</td><td>${g.turnovers}</td><td>${g.fouls}</td></tr>`}).join('');
-  const table=`<div class="card scroll"><table><thead><tr>${cols.map(([l])=>{const s=CHART.some(c=>c[0]===l||(l==='3PT'&&c[0]==='3PM'));const id=l==='3PT'?'3PM':l;return `<th${state.stat===id?' class="sel"':''}>${s?`<button data-stat="${id}">${l}</button>`:l}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  main.innerHTML=head+ctrl+chart+table;
 }
 main.addEventListener('click',e=>{
-  const b=e.target.closest('[data-range],[data-stat]');if(!b)return;
-  if(b.dataset.range)state.range=b.dataset.range;else state.stat=b.dataset.stat;
-  render();
+  const b=e.target.closest('[data-n],[data-stat]');if(!b||b.disabled)return;
+  if(b.dataset.n)state.n=+b.dataset.n;else state.stat=b.dataset.stat;
+  update();
 });
 
 /* ---------- start ---------- */
