@@ -9,92 +9,106 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a clean box-score sheet. No noise, numbers first.
-   IDEA: the page wears the searched player's team colour, like a jersey.
-   PICTURE: a bar strip of the chosen stat, game by game, above the log.
-   COLOUR and TYPE: white sheet, near-black ink, team colour as the one accent. Barlow Condensed for numbers.
-   LAYOUT: search on top, player strip, chart, then the full table. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d0f12);--card:light-dark(#fff,#16191e);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#68707c,#8a929e);--line:light-dark(#e4e7eb,#262a31);--team:#1d428a;--teamInk:#fff;--win:light-dark(#0f7b3f,#3ccf7c);--loss:light-dark(#c0262d,#ff6b6b)}
+/* VOICE: a quiet stock-app screen for one player. No boxes, no noise.
+   IDEA: the player's team colour is the only colour, like a ticker in its brand.
+   PICTURE: one full-width line chart that morphs as you change range or stat.
+   COLOUR and TYPE: near-black or white ground, one accent from the team. Barlow Condensed numbers.
+   LAYOUT: search, name with stat row, big quote, chart, range slider, open table. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#f2f3f5);--mute:light-dark(#6b7280,#8b919b);--line:light-dark(#eceef1,#1d2026);--soft:light-dark(#f4f5f7,#16181c);--acc:light-dark(#1d428a,#6f9cf0);--ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-.num,th,.big,h1{font-family:"Barlow Condensed",Barlow,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
-header{padding:28px 0 18px}
-.brand{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);margin-bottom:10px}
-.search{position:relative}
-.search input{width:100%;font:500 20px Barlow,sans-serif;padding:16px 18px 16px 50px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);outline:none;transition:border-color .15s}
-.search input:focus{border-color:var(--team)}
-.search svg{position:absolute;left:17px;top:50%;translate:0 -50%;color:var(--mute)}
-.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgb(0 0 0/.15);list-style:none;margin:0;padding:6px;display:none}
-.sugg.on{display:block}
-.sugg li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}
-.sugg li[aria-selected=true],.sugg li:hover{background:light-dark(#eef1f5,#20242b)}
-.sugg img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line)}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background .6s}
+.n{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px) 56px}
+header{display:flex;align-items:center;gap:20px;padding:22px 0 8px}
+.brand{font:700 17px "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap;transition:color .6s}
+.search{position:relative;flex:1}
+.search input{width:100%;font:500 17px Barlow,sans-serif;padding:11px 14px 11px 40px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);outline:none;transition:box-shadow .2s}
+.search input:focus{box-shadow:0 0 0 2px var(--acc)}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--mute)}
+.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);background:var(--bg);border-radius:14px;box-shadow:0 16px 40px rgb(0 0 0/.22),0 0 0 1px var(--line);list-style:none;margin:0;padding:6px;opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .18s,translate .25s var(--ease)}
+.sugg.on{opacity:1;translate:0 0;pointer-events:auto}
+.sugg li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+.sugg li[aria-selected=true],.sugg li:hover{background:var(--soft)}
+.sugg img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--soft)}
 .sugg small{color:var(--mute);margin-left:auto;font-size:14px}
-.player{display:flex;align-items:flex-end;gap:18px;background:var(--team);color:var(--teamInk);border-radius:18px;padding:20px 22px 0;margin-top:8px;overflow:hidden}
-.player img{width:130px;height:95px;object-fit:cover;object-position:top;flex:none;align-self:flex-end}
-.player .meta{padding-bottom:18px;flex:1}
-.player h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.02;font-weight:700}
-.player .sub{opacity:.85;font-size:16px}
-.avgs{display:flex;gap:clamp(14px,3vw,30px);padding-bottom:18px;flex-wrap:wrap}
-.avgs div{text-align:center}
-.avgs .big{font-size:30px;font-weight:700;line-height:1}
-.avgs span{display:block;font-size:13px;opacity:.85}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.chart{margin-top:18px;padding:18px 18px 14px}
-.ctop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
-.quote .v{font:700 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.quote .v small{font-size:20px;font-weight:600;color:var(--mute);margin-left:6px}
-.quote .d{font:600 16px "Barlow Condensed",sans-serif;margin-top:4px;min-height:22px;font-variant-numeric:tabular-nums}
-.up{color:var(--win)}.down{color:var(--loss)}.flat{color:var(--mute)}
-.tabs{display:flex;gap:2px;background:light-dark(#eef0f3,#1f232a);border-radius:10px;padding:3px}
-.tab{font:600 15px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--mute);padding:8px 13px;border-radius:8px;cursor:pointer;min-height:38px}
-.tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
-.fig{position:relative;height:260px;margin:14px -6px 0;touch-action:pan-y}
+.hero{display:flex;align-items:center;gap:18px;padding:34px 0 6px}
+.hero img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:var(--soft);flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.hero h1{margin:0;font:700 clamp(34px,6vw,54px)/1 "Barlow Condensed",sans-serif}
+.hero .sub{color:var(--mute);margin-top:4px}
+.stats{display:flex;gap:4px;margin:22px 0 0;overflow-x:auto;scrollbar-width:none}
+.stat{all:unset;cursor:pointer;padding:8px 14px 10px;border-radius:12px;text-align:left;flex:none;position:relative;transition:background .2s}
+.stat:hover{background:var(--soft)}
+.stat b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;transition:color .3s}
+.stat span{font:600 13px Barlow,sans-serif;color:var(--mute)}
+.stat::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:var(--acc);transform:scaleX(0);transition:transform .35s var(--ease)}
+.stat[aria-pressed=true] b{color:var(--acc)}
+.stat[aria-pressed=true]::after{transform:scaleX(1)}
+.stat:focus-visible,.chip:focus-visible,th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.quote{margin-top:26px;min-height:78px}
+.quote .v{font:700 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.quote .v small{font-size:20px;color:var(--mute);margin-left:8px;font-weight:600}
+.quote .d{font:600 16px Barlow,sans-serif;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.quote .d em{font-style:normal;color:var(--acc)}
+.fig{position:relative;height:300px;margin:8px 0 0;touch-action:pan-y;cursor:crosshair}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.tip{position:absolute;top:0;pointer-events:none;font:600 13px Barlow,sans-serif;color:var(--mute);white-space:nowrap;translate:-50% 0;transition:opacity .1s}
-.range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.range .chips{display:flex;gap:2px}
-.chip{font:600 15px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:38px;min-width:46px}
-.chip[aria-pressed=true]{background:light-dark(#eef0f3,#1f232a);color:var(--ink)}
-.chip:disabled{opacity:.35;cursor:default}
-.slide{flex:1 1 220px;display:flex;align-items:center;gap:12px}
-.slide output{font:600 15px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{flex:1;accent-color:var(--lc,var(--team));height:28px;cursor:pointer}
-.tab:focus-visible,.chip:focus-visible,.search input:focus-visible,th button:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--team);outline-offset:2px}
-.scroll{overflow-x:auto;margin-top:14px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th{font-weight:600;font-size:14px;color:var(--mute);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+.fig text{font:500 12px Barlow,sans-serif;fill:var(--mute)}
+#cross,#hdot,#tip{transition:transform .14s var(--ease),opacity .2s}
+.tip{position:absolute;top:0;left:0;pointer-events:none;font:600 13px Barlow,sans-serif;color:var(--ink);background:var(--soft);padding:3px 9px;border-radius:999px;white-space:nowrap;opacity:0}
+.pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.2);opacity:0}}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+.chips{display:flex;gap:2px;position:relative}
+.chip{all:unset;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);padding:8px 12px;border-radius:999px;min-width:28px;text-align:center;transition:color .2s,background .25s}
+.chip[aria-pressed=true]{color:var(--bg);background:var(--acc)}
+.chip:disabled{opacity:.3;cursor:default}
+.slide{flex:1 1 240px;display:flex;align-items:center;gap:14px}
+.slide output{font:600 15px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:96px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:none;cursor:pointer;--p:100%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);margin-top:-8px;transition:transform .15s}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:4px}
+.scroll{overflow-x:auto;margin-top:34px}
+table{border-collapse:collapse;width:100%}
+th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:10px;white-space:nowrap;border-bottom:1px solid var(--line)}
 th button{all:unset;cursor:pointer}
-th.sel{color:var(--ink)}td.sel{font-weight:700;background:color-mix(in srgb,var(--team) 16%,transparent)}
-td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-size:17px}
+th.sel{color:var(--acc)}
+td{padding:11px 10px;text-align:right;white-space:nowrap;font:500 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+td.sel{color:var(--acc);font-weight:700}
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
-td:first-child{font-family:Barlow,sans-serif;font-size:15px;color:var(--mute)}
-.opp{display:inline-flex;align-items:center;gap:6px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600}
+td:first-child{font:500 15px Barlow,sans-serif;color:var(--mute)}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--soft)}
+tbody tr.in{animation:rowin .45s var(--ease) both;animation-delay:calc(var(--i)*18ms)}
+@keyframes rowin{from{opacity:0;transform:translateY(6px)}}
+.opp{display:inline-flex;align-items:center;gap:7px;font:600 15px Barlow,sans-serif}
 .opp img{width:22px;height:22px}
 .opp small{color:var(--mute);font-weight:500;width:14px}
-.W{color:var(--win)}.L{color:var(--loss)}
-tr.sep td{background:light-dark(#f7f8fa,#1b1f25);font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padding:6px 10px}
-.msg{padding:50px 20px;text-align:center;color:var(--mute)}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--team);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 10px}
-@keyframes sp{to{transform:rotate(1turn)}}
-.pad{height:48px}
-@media(max-width:600px){.player{flex-direction:column;align-items:flex-start;padding-top:16px}.player img{order:-1;width:96px;height:70px;margin-bottom:-6px}.avgs .big{font-size:24px}.quote .v{font-size:36px}.fig{height:210px}.ctop{flex-direction:column-reverse}}
+.res b{font-weight:700;margin-right:4px}.res .L{color:var(--mute)}
+tr.sep td{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padding:16px 10px 6px}
+.msg{padding:70px 20px;text-align:center;color:var(--mute)}
+.rise{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){header{gap:12px}.hero{padding-top:24px}.hero img{width:64px;height:64px}.stat{padding:8px 10px 10px}.stat b{font-size:24px}.quote .v{font-size:44px}.fig{height:220px}table{font-size:13px}td{font-size:16px;padding:10px 8px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">NBA GAME LOG</div>
+    <div class="brand">GAME LOG</div>
     <div class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search any NBA player" autocomplete="off" spellcheck="false" aria-label="Player name" role="combobox" aria-controls="sugg" aria-expanded="false">
       <ul id="sugg" class="sugg" role="listbox"></ul>
     </div>
   </header>
-  <main id="main"><div class="msg">Type a player's name to see this season's game log.</div></main>
-  <div class="pad"></div>
+  <main id="main"><div class="msg rise">Type a player's name to see this season's game log.</div></main>
 </div>
 <script>
 {
@@ -102,9 +116,27 @@ const API='https://site.web.api.espn.com/apis/common/v3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const q=$('#q'),sugg=$('#sugg'),main=$('#main');
-const CHART=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm'],['PRA','pra']];
+const STATS=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm'],['PRA','pra']];
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let state={games:[],n:0,stat:'PTS',player:null};
 let items=[],sel=-1,timer,reqId=0;
+
+/* ---------- team colour ---------- */
+function hex2rgb(h){const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function L(c){return(.2126*c[0]+.7152*c[1]+.0722*c[2])/255}
+function mix(c,t,a){return c.map((v,i)=>Math.round(v+(t[i]-v)*a))}
+function toHex(c){return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function setTeam(t){
+  let c=hex2rgb(/^[0-9a-f]{6}$/i.test(t?.color||'')?t.color:'1d428a');
+  const alt=/^[0-9a-f]{6}$/i.test(t?.alternateColor||'')?hex2rgb(t.alternateColor):null;
+  // greys/blacks (e.g. Spurs, Nets) read poorly: prefer a colourful alternate
+  const sat=x=>Math.max(...x)-Math.min(...x);
+  if(sat(c)<40&&alt&&sat(alt)>=40)c=alt;
+  let lt=c,dk=c;
+  while(L(lt)>.55)lt=mix(lt,[0,0,0],.12);
+  while(L(dk)<.52)dk=mix(dk,[255,255,255],.12);
+  document.documentElement.style.setProperty('--acc',`light-dark(${toHex(lt)},${toHex(dk)})`);
+}
 
 /* ---------- search ---------- */
 q.addEventListener('input',()=>{clearTimeout(timer);const v=q.value.trim();if(v.length<2){hide();return}timer=setTimeout(()=>search(v),180)});
@@ -137,7 +169,7 @@ function pick(it){hide();q.value=it.displayName;q.blur();load(it.id)}
 /* ---------- load player ---------- */
 async function load(id){
   const my=++reqId;
-  main.innerHTML='<div class="msg"><div class="spin"></div>Loading game log…</div>';
+  main.classList.add('loading');
   try{
     const [aR,gR]=await Promise.all([fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}`),fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}/gamelog`)]);
     const a=(await aR.json()).athlete||{};const g=await gR.json();
@@ -145,11 +177,10 @@ async function load(id){
     state.player=a;state.games=parseLog(g,a);state.n=state.games.length;hover=-1;
     try{localStorage.setItem('gl-last',JSON.stringify({id,name:a.displayName}))}catch(e){}
     location.hash=String(id).replace(/\D/g,'');
-    const c=a.team?.color;document.documentElement.style.setProperty('--team',c?'#'+c:'#1d428a');
-    document.documentElement.style.setProperty('--teamInk',c&&lum(c)>.6?'#111':'#fff');
+    setTeam(a.team);
     document.title=(a.displayName||'Player')+' game log';
-    render();
-  }catch(e){if(my===reqId)main.innerHTML='<div class="msg">Couldn\'t load this player. Check your connection and try again.</div>'}
+    main.classList.remove('loading');render();
+  }catch(e){if(my===reqId){main.classList.remove('loading');main.innerHTML='<div class="msg">Couldn\'t load this player. Check your connection and try again.</div>'}}
 }
 function lum(h){const n=parseInt(h,16);const r=n>>16&255,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)/255}
 function parseLog(g,a){
@@ -177,111 +208,157 @@ function parseLog(g,a){
   return out.sort((x,y)=>y.date-x.date);
 }
 
+
 /* ---------- render ---------- */
 const fmtDate=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'});
 const fmtShort=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const PRESETS=[5,10,20];
 const shown=()=>state.games.slice(0,state.n);
 const mean=(l,k)=>l.length?l.reduce((s,x)=>s+x[k],0)/l.length:0;
-const avg=(l,k)=>l.length?mean(l,k).toFixed(1):'–';
-const keyOf=()=>CHART.find(c=>c[0]===state.stat)[1];
-let hover=-1;
+const keyOf=()=>STATS.find(c=>c[0]===state.stat)[1];
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let hover=-1,disp=null,anim=0,geo=null;
+
+/* number tween */
+function tweenNum(el,to,dec=1){
+  const from=parseFloat(el.dataset.v??to);el.dataset.v=to;
+  if(RM.matches||from===to){el.textContent=to.toFixed(dec);return}
+  const t0=performance.now(),D=450;
+  cancelAnimationFrame(el._r);
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(dec);if(k<1)el._r=requestAnimationFrame(step)};
+  el._r=requestAnimationFrame(step);
+}
+
 function render(){
   const a=state.player,G=state.games;
   const sub=[a.team?.displayName,a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).map(esc).join(' · ');
-  const head=`<section class="player">
-    <img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(a.id)}.png&w=350&h=254" onerror="this.style.display='none'">
-    <div class="meta"><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div>
-    <div class="avgs" id="avgs"></div></section>`;
-  if(!G.length){main.innerHTML=head+'<div class="card msg" style="margin-top:18px">No games played yet this season.</div>';paintAvgs();return}
-  state.n=Math.min(Math.max(state.n||G.length,Math.min(2,G.length)),G.length);
-  main.innerHTML=head+`<section class="card chart">
-    <div class="ctop"><div class="quote"><div class="v" id="qv"></div><div class="d" id="qd"></div></div>
-      <div class="tabs" role="group" aria-label="Stat">${CHART.map(([l])=>`<button class="tab" data-stat="${l}">${l}</button>`).join('')}</div></div>
-    <div class="fig" id="fig"><svg id="svg" aria-label="Stat by game, line chart"></svg><div class="tip" id="tip"></div></div>
-    <div class="range">
+  const hero=`<section class="hero rise"><img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(a.id)}.png&w=200&h=200" onerror="this.style.visibility='hidden'">
+    <div><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div></section>`;
+  if(!G.length){main.innerHTML=hero+'<div class="msg rise" style="--d:1">No games played yet this season.</div>';return}
+  state.n=G.length;disp=null;hover=-1;
+  main.innerHTML=hero+`
+    <div class="stats rise" style="--d:1" role="group" aria-label="Stat">${STATS.map(([l])=>`<button class="stat" data-stat="${l}"><b data-avg="${l}" data-v="0">0.0</b><span>${l}</span></button>`).join('')}</div>
+    <div class="quote rise" style="--d:2"><div class="v"><span id="qv" data-v="0">0.0</span><small id="ql"></small></div><div class="d" id="qd"></div></div>
+    <div class="fig rise" style="--d:3" id="fig"><svg id="svg" aria-label="Stat by game, line chart">
+      <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".32"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>
+      <clipPath id="clip"><rect id="cliprect" x="0" y="-20" width="0" height="2000"/></clipPath></defs>
+      <line id="avgl" stroke="var(--mute)" stroke-dasharray="2 5" stroke-width="1" opacity=".8"/><text id="avgt" text-anchor="end"></text>
+      <g clip-path="url(#clip)"><path id="area" fill="url(#gf)"/><path id="line" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/></g>
+      <circle id="lastp" class="pulse" r="5" fill="var(--acc)"/><circle id="lastd" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>
+      <g id="xl"></g>
+      <line id="cross" x1="0" x2="0" stroke="var(--ink)" stroke-width="1" opacity="0"/>
+      <circle id="hdot" cx="0" cy="0" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3" opacity="0"/>
+    </svg><div class="tip" id="tip"></div></div>
+    <div class="range rise" style="--d:4">
       <div class="chips" role="group" aria-label="Games">${PRESETS.map(p=>`<button class="chip" data-n="${p}" ${p>G.length?'disabled':''}>L${p}</button>`).join('')}<button class="chip" data-n="${G.length}">All</button></div>
-      <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${state.n}" aria-label="Number of recent games"><output id="rngo"></output></label>
-    </div></section>
-    <div class="card scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
+      <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${G.length}" aria-label="Number of recent games"><output id="rngo"></output></label>
+    </div>
+    <div class="scroll rise" style="--d:5"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
   const fig=$('#fig');
-  fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();const n=shown().length;if(n<2)return;const i=Math.round((e.clientX-r.left-PADX)/((r.width-2*PADX)/(n-1)));hover=Math.max(0,Math.min(n-1,i));drawChart()});
-  fig.addEventListener('pointerleave',()=>{hover=-1;drawChart()});
+  const onMove=e=>{if(!geo||geo.n<2)return;const r=fig.getBoundingClientRect();const i=Math.round((e.clientX-r.left-geo.px)/geo.step);const h=Math.max(0,Math.min(geo.n-1,i));if(h!==hover){hover=h;paintHover()}};
+  fig.addEventListener('pointermove',onMove);fig.addEventListener('pointerdown',onMove);
+  fig.addEventListener('pointerleave',()=>{hover=-1;paintHover()});
   $('#rng').addEventListener('input',e=>{state.n=+e.target.value;update()});
   if(window.__ro)window.__ro.disconnect();
-  window.__ro=new ResizeObserver(()=>drawChart());window.__ro.observe(fig);
-  update();
+  let lastW=fig.clientWidth;window.__ro=new ResizeObserver(()=>{const w=fig.clientWidth;if(disp&&w!==lastW){lastW=w;drawChart(false)}});window.__ro.observe(fig);
+  update(true);
 }
-function paintAvgs(){const l=shown();const el=$('#avgs');if(el)el.innerHTML=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm']].map(([l2,k])=>`<div><div class="big">${avg(l,k)}</div><span>${l2}</span></div>`).join('')}
-function update(){
-  const G=state.games,n=state.n;
-  paintAvgs();
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stat===state.stat));
+function update(first){
+  const G=state.games,n=state.n,list=shown();
+  for(const [l,k] of STATS){const el=document.querySelector(`[data-avg="${l}"]`);if(el)tweenNum(el,mean(list,k))}
+  document.querySelectorAll('.stat').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stat===state.stat));
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
   const r=$('#rng');if(+r.value!==n)r.value=n;
+  r.style.setProperty('--p',((n-r.min)/Math.max(1,r.max-r.min)*100)+'%');
   $('#rngo').textContent=n===G.length?`All ${n} games`:`Last ${n} games`;
-  drawChart();drawTable();
+  hover=-1;drawChart(!first,first);paintHover();drawTable();
 }
-const PADX=14;
-function smooth(p){ // monotone cubic
+const PADX=6,PADR=6;
+function smooth(p){
   if(p.length<3)return'M'+p.map(q=>q.join(',')).join('L');
   const n=p.length,dx=[],m=[],t=[];
-  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/dx[i]}
+  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0]||1e-6;m[i]=(p[i+1][1]-p[i][1])/dx[i]}
   t[0]=m[0];t[n-1]=m[n-2];
   for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
-  let d=`M${p[0][0]},${p[0][1]}`;
-  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${p[i][0]+h},${p[i][1]+t[i]*h} ${p[i+1][0]-h},${p[i+1][1]-t[i+1]*h} ${p[i+1][0]},${p[i+1][1]}`}
+  let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(p[i][0]+h).toFixed(1)},${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)},${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)},${p[i+1][1].toFixed(1)}`}
   return d;
 }
-function drawChart(){
+function sample(pts,x){ // y of a polyline at x
+  if(x<=pts[0][0])return pts[0][1];
+  for(let i=1;i<pts.length;i++)if(x<=pts[i][0]){const a=pts[i-1],b=pts[i],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k}
+  return pts[pts.length-1][1];
+}
+function drawChart(animate,intro){
   const svg=$('#svg');if(!svg)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const key=keyOf(),list=[...shown()].reverse(),n=list.length;
-  const vals=list.map(g=>g[key]),ra=mean(list,key),sa=mean(state.games,key);
-  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(1,(hi-lo)*.15);lo=Math.max(0,lo-pad);hi=hi+pad;
-  const T=26,B=H-24;
-  const x=i=>n<2?W/2:PADX+i*(W-2*PADX)/(n-1),y=v=>B-(v-lo)/(hi-lo||1)*(B-T);
-  const pts=vals.map((v,i)=>[+x(i).toFixed(1),+y(v).toFixed(1)]);
-  const diff=ra-sa,all=n===state.games.length,td=all?mean(state.games.slice(0,5),key)-sa:diff,tone=Math.abs(td)<.05?'flat':td>0?'up':'down';
-  const col=tone==='up'?'var(--win)':tone==='down'?'var(--loss)':'var(--team)';
-  document.documentElement.style.setProperty('--lc',tone==='flat'?'var(--team)':tone==='up'?'#1f9d57':'#d6343b');
-  const line=smooth(pts),area=line+`L${pts[n-1][0]},${B}L${pts[0][0]},${B}Z`;
-  const ya=y(ra).toFixed(1);
-  // x labels: ~5 evenly spaced dates
-  const lab=[];const k=Math.min(n,W<520?3:5);for(let j=0;j<k;j++){const i=k<2?0:Math.round(j*(n-1)/(k-1));if(!lab.includes(i))lab.push(i)}
-  let h='';
-  h+=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
-  h+=`<line x1="0" x2="${W}" y1="${ya}" y2="${ya}" stroke="var(--mute)" stroke-dasharray="3 5" stroke-width="1" opacity=".7"/>`;
-  h+=`<text x="${W-2}" y="${+ya-6}" text-anchor="end" font-size="12" fill="var(--mute)" font-family="Barlow">avg ${ra.toFixed(1)}</text>`;
-  h+=`<path d="${area}" fill="url(#gf)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-  if(n<=30)h+=pts.map(([px,py],i)=>`<circle cx="${px}" cy="${py}" r="2.5" fill="var(--card)" stroke="${col}" stroke-width="1.5"/>`).join('');
-  h+=lab.map(i=>`<text x="${x(i)}" y="${H-4}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="12" fill="var(--mute)" font-family="Barlow">${esc(fmtShort(list[i].date))}</text>`).join('');
-  const tip=$('#tip'),qv=$('#qv'),qd=$('#qd');
+  const vals=list.map(g=>g[key]),ra=mean(list,key);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(1,(hi-lo)*.18);lo=Math.max(0,lo-pad);hi+=pad;
+  const T=30,B=H-28,step=n<2?0:(W-PADX-PADR)/(n-1);
+  const x=i=>n<2?W/2:PADX+i*step,y=v=>B-(v-lo)/((hi-lo)||1)*(B-T);
+  const target=vals.map((v,i)=>[x(i),y(v)]),ya=y(ra);
+  geo={n,px:PADX,step,list,key,ra,target,T,B,W};
+  // labels and quote snap immediately
+  const k=Math.min(n,W<520?3:5),lab=[];for(let j=0;j<k;j++){const i=k<2?0:Math.round(j*(n-1)/(k-1));if(!lab.includes(i))lab.push(i)}
+  $('#xl').innerHTML=lab.map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(fmtShort(list[i].date))}</text>`).join('');
+  const from=disp&&animate&&!RM.matches?target.map(([tx])=>[tx,sample(disp.pts,tx)]):null;
+  const fromA=disp?disp.ya:ya;
+  cancelAnimationFrame(anim);
+  const paint=(pts,yav)=>{
+    const d=smooth(pts);
+    $('#line').setAttribute('d',d);
+    $('#area').setAttribute('d',d+`L${pts[n-1][0].toFixed(1)},${B}L${pts[0][0].toFixed(1)},${B}Z`);
+    $('#avgl').setAttribute('x1',0);$('#avgl').setAttribute('x2',W);$('#avgl').setAttribute('y1',yav);$('#avgl').setAttribute('y2',yav);
+    const at=$('#avgt');at.setAttribute('x',W);at.setAttribute('y',yav-7);at.textContent=`avg ${ra.toFixed(1)}`;
+    const [lx,ly]=pts[n-1];for(const id of['#lastp','#lastd']){$(id).setAttribute('cx',lx);$(id).setAttribute('cy',ly)}
+    disp={pts,ya:yav};
+  };
+  const cr=$('#cliprect');
+  if(intro&&!RM.matches){
+    cr.setAttribute('width',0);paint(target,ya);
+    const t0=performance.now(),D=1100;
+    $('#lastd').style.opacity=$('#lastp').style.opacity=0;
+    const st=t=>{const k=Math.min(1,(t-t0)/D);cr.setAttribute('width',W*easeIO(k));if(k<1)anim=requestAnimationFrame(st);else{$('#lastd').style.opacity=$('#lastp').style.opacity=1}};
+    anim=requestAnimationFrame(st);
+  }else if(from){
+    cr.setAttribute('width',W+20);
+    const t0=performance.now(),D=520;
+    const st=t=>{const k=Math.min(1,(t-t0)/D),e=easeIO(k);
+      paint(target.map((p,i)=>[p[0],from[i][1]+(p[1]-from[i][1])*e]),fromA+(ya-fromA)*e);
+      if(k<1)anim=requestAnimationFrame(st)};
+    anim=requestAnimationFrame(st);
+  }else{cr.setAttribute('width',W+20);paint(target,ya)}
+}
+function paintHover(){
+  if(!geo)return;
+  const {n,list,key,ra,target,T,B,W}=geo;
+  const qv=$('#qv'),ql=$('#ql'),qd=$('#qd'),tip=$('#tip'),cross=$('#cross'),hd=$('#hdot');
   if(hover>=0&&hover<n){
-    const g=list[hover],[px,py]=pts[hover];
-    h+=`<line x1="${px}" x2="${px}" y1="${T-6}" y2="${B}" stroke="var(--ink)" stroke-width="1" opacity=".35"/><circle cx="${px}" cy="${py}" r="6" fill="${col}" stroke="var(--card)" stroke-width="2.5"/>`;
-    tip.style.opacity=1;tip.style.left=Math.max(60,Math.min(W-60,px))+'px';tip.textContent=`${fmtShort(g.date)} ${g.atVs} ${g.opp}`;
-    qv.innerHTML=`${g[key]}<small>${state.stat}</small>`;
-    const dd=g[key]-ra;qd.className='d '+(dd>0?'up':dd<0?'down':'flat');
-    qd.textContent=`${dd>0?'+':''}${dd.toFixed(1)} vs ${n}-game avg · ${g.res} ${g.score}`;
+    const g=list[hover],[px,py]=target[hover];
+    cross.setAttribute('y1',T-8);cross.setAttribute('y2',B);cross.style.transform=`translateX(${px}px)`;cross.style.opacity=.3;
+    hd.style.transform=`translate(${px}px,${py}px)`;hd.style.opacity=1;
+    tip.textContent=`${fmtShort(g.date)} ${g.atVs} ${g.opp}`;tip.style.opacity=1;
+    tip.style.transform=`translate(calc(${Math.max(64,Math.min(W-64,px))}px - 50%),-4px)`;
+    qv.dataset.v=g[key];qv.textContent=g[key];ql.textContent=state.stat;
+    const dd=g[key]-ra;qd.innerHTML=`<em>${dd>=0?'▲':'▼'} ${Math.abs(dd).toFixed(1)}</em> vs ${n}-game avg · ${esc(g.res)} ${esc(g.score)}`;
   }else{
-    tip.style.opacity=0;
-    qv.innerHTML=`${ra.toFixed(1)}<small>${state.stat} avg</small>`;
-    qd.className='d '+(all?'flat':tone);
-    qd.textContent=n===state.games.length?`Season average · ${n} games`:`${diff>0?'+':''}${diff.toFixed(1)} vs season avg (${sa.toFixed(1)})`;
+    cross.style.opacity=0;hd.style.opacity=0;tip.style.opacity=0;
+    tweenNum(qv,ra);ql.textContent=`${state.stat} avg`;
+    const sa=mean(state.games,key),diff=ra-sa;
+    qd.innerHTML=n===state.games.length?`Season average · ${n} games`:`<em>${diff>=0?'▲':'▼'} ${Math.abs(diff).toFixed(1)}</em> vs season avg of ${sa.toFixed(1)}`;
   }
-  svg.innerHTML=h;
 }
 function drawTable(){
   const list=shown();
-  const cols=[['Date'],['Opp'],['Result'],['MIN'],['PTS'],['REB'],['AST'],['FG'],['3PT'],['FT'],['STL'],['BLK'],['TO'],['PF']];
-  $('#th').innerHTML=`<tr>${cols.map(([l])=>{const id=l==='3PT'?'3PM':l;const s=CHART.some(c=>c[0]===id);return `<th${state.stat===id?' class="sel"':''}>${s?`<button data-stat="${id}">${l}</button>`:l}</th>`}).join('')}</tr>`;
+  const cols=['Date','Opp','Result','MIN','PTS','REB','AST','FG','3PT','FT','STL','BLK','TO','PF'];
+  $('#th').innerHTML=`<tr>${cols.map(l=>{const id=l==='3PT'?'3PM':l;const s=STATS.some(c=>c[0]===id);return `<th${state.stat===id?' class="sel"':''}>${s?`<button data-stat="${id}">${l}</button>`:l}</th>`}).join('')}</tr>`;
   let lastP=null;const hasP=list.some(x=>x.playoff);
-  $('#tb').innerHTML=list.map(g=>{
+  $('#tb').innerHTML=list.map((g,i)=>{
     let sep='';if(hasP&&g.playoff!==lastP){sep=`<tr class="sep"><td colspan="14">${g.playoff?'Playoffs':'Regular season'}</td></tr>`;lastP=g.playoff}
     const c=k=>state.stat===k?' class="sel"':'';
-    return sep+`<tr><td>${esc(fmtDate(g.date))}</td><td><span class="opp"><small>${g.atVs}</small>${g.logo?`<img alt="" src="${esc(g.logo)}">`:''}${esc(g.opp)}</span></td>
-      <td><span class="${esc(g.res)}">${esc(g.res)}</span> ${esc(g.score)}</td><td>${esc(g.min)}</td>
+    return sep+`<tr class="in" style="--i:${Math.min(i,24)}"><td>${esc(fmtDate(g.date))}</td><td><span class="opp"><small>${g.atVs}</small>${g.logo?`<img alt="" src="${esc(g.logo)}">`:''}${esc(g.opp)}</span></td>
+      <td class="res"><b class="${esc(g.res)}">${esc(g.res)}</b>${esc(g.score)}</td><td>${esc(g.min)}</td>
       <td${c('PTS')}>${g.points}</td><td${c('REB')}>${g.totalRebounds}</td><td${c('AST')}>${g.assists}</td><td>${esc(g.fg)}</td><td${c('3PM')}>${esc(g.tp)}</td><td>${esc(g.ft)}</td>
       <td>${g.steals}</td><td>${g.blocks}</td><td>${g.turnovers}</td><td>${g.fouls}</td></tr>`}).join('');
 }
@@ -296,7 +373,7 @@ const startId=location.hash.slice(1).replace(/\D/g,'');
 let last=null;try{last=JSON.parse(localStorage.getItem('gl-last')||'null')}catch(e){}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace(/\D/g,'');if(h&&String(state.player?.id)!==h)load(h)});
 if(startId)load(startId);else if(last?.id){q.value=last.name||'';load(last.id)}
-q.focus();
+if(!startId&&!last)q.focus();
 }
 </script>
 </body>
