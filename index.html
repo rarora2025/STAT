@@ -13,7 +13,7 @@
    IDEA: the player's team colour is the only colour, like a ticker in its brand.
    PICTURE: one full-width line chart that morphs as you change range or stat.
    COLOUR and TYPE: near-black or white ground, one accent from the team. Barlow Condensed numbers.
-   LAYOUT: search, name with stat row, big quote, chart, range slider, open table. */
+   LAYOUT: floating search, name with big quote at right, stat row, chart, slider, table. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#f2f3f5);--mute:light-dark(#6b7280,#8b919b);--line:light-dark(#eceef1,#1d2026);--soft:light-dark(#f4f5f7,#16181c);--acc:light-dark(#1d428a,#6f9cf0);--ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,20 +21,37 @@ html{background:var(--bg)}
 body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background .6s}
 .n{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px) 56px}
-header{display:flex;align-items:center;gap:20px;padding:22px 0 8px}
-.brand{font:700 17px "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap;transition:color .6s}
-.search{position:relative;flex:1}
-.search input{width:100%;font:500 17px Barlow,sans-serif;padding:11px 14px 11px 40px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);outline:none;transition:box-shadow .2s}
-.search input:focus{box-shadow:0 0 0 2px var(--acc)}
-.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--mute)}
-.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);background:var(--bg);border-radius:14px;box-shadow:0 16px 40px rgb(0 0 0/.22),0 0 0 1px var(--line);list-style:none;margin:0;padding:6px;opacity:0;translate:0 -6px;pointer-events:none;transition:opacity .18s,translate .25s var(--ease)}
-.sugg.on{opacity:1;translate:0 0;pointer-events:auto}
-.sugg li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:44px}
-.sugg li[aria-selected=true],.sugg li:hover{background:var(--soft)}
-.sugg img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--soft)}
-.sugg small{color:var(--mute);margin-left:auto;font-size:14px}
-.hero{display:flex;align-items:center;gap:18px;padding:34px 0 6px}
-.hero img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:var(--soft);flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+header{position:sticky;top:0;z-index:10;padding:16px 0 10px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);background:linear-gradient(var(--bg) 60%,transparent)}
+.search{position:relative;max-width:640px;margin:0 auto}
+.sbox{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 18px;border-radius:18px;background:color-mix(in srgb,var(--soft) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 8px 30px rgb(0 0 0/.12);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.sbox:focus-within{box-shadow:0 0 0 2px var(--acc),0 0 0 8px color-mix(in srgb,var(--acc) 16%,transparent),0 18px 50px rgb(0 0 0/.25);transform:translateY(-1px)}
+.sbox>svg{flex:none;color:var(--mute);transition:color .3s}
+.sbox:focus-within>svg{color:var(--acc)}
+.search input{flex:1;height:100%;font:500 18px Barlow,sans-serif;border:0;background:none;color:var(--ink);outline:none;padding:0}
+.search input::placeholder{color:var(--mute)}
+.search input::-webkit-search-cancel-button{display:none}
+kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;flex:none}
+.sbox:focus-within kbd{opacity:0}
+.sspin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;flex:none;display:none}
+.search.busy .sspin{display:block}.search.busy kbd{display:none}
+@keyframes sp{to{transform:rotate(1turn)}}
+.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 10px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 24px 60px rgb(0 0 0/.3),0 0 0 1px var(--line);list-style:none;margin:0;padding:8px;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .18s,transform .3s var(--ease)}
+.sugg.on{opacity:1;transform:none;pointer-events:auto}
+.sugg .hd{font:600 12px Barlow,sans-serif;color:var(--mute);padding:6px 12px 4px;cursor:default;min-height:0}
+.sugg li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:12px;cursor:pointer;min-height:56px;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0)*25ms)}
+.sugg li.opt[aria-selected=true]{background:var(--soft)}
+.sugg li.opt[aria-selected=true] .go{opacity:1;transform:none}
+.sugg .ph{width:42px;height:42px;border-radius:50%;overflow:hidden;background:var(--soft);flex:none}
+.sugg .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.sugg .nm{font:600 17px Barlow,sans-serif;line-height:1.2}
+.sugg .nm mark{background:none;color:var(--acc)}
+.sugg .tm{font-size:14px;color:var(--mute)}
+.sugg .go{margin-left:auto;color:var(--acc);opacity:0;transform:translateX(-6px);transition:.2s var(--ease)}
+.sugg .empty{color:var(--mute);cursor:default;justify-content:center}
+.hero{display:flex;align-items:center;gap:20px;padding:30px 0 6px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:20px;flex:1 1 320px}
+.hero .ph{width:96px;height:96px;min-width:96px;border-radius:50%;overflow:hidden;background:var(--soft);flex:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.hero .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .hero h1{margin:0;font:700 clamp(34px,6vw,54px)/1 "Barlow Condensed",sans-serif}
 .hero .sub{color:var(--mute);margin-top:4px}
 .stats{display:flex;gap:4px;margin:22px 0 0;overflow-x:auto;scrollbar-width:none}
@@ -46,9 +63,10 @@ header{display:flex;align-items:center;gap:20px;padding:22px 0 8px}
 .stat[aria-pressed=true] b{color:var(--acc)}
 .stat[aria-pressed=true]::after{transform:scaleX(1)}
 .stat:focus-visible,.chip:focus-visible,th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.quote{margin-top:26px;min-height:78px}
+.quote{margin-left:auto;text-align:right;min-width:220px}
 .quote .v{font:700 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
 .quote .v small{font-size:20px;color:var(--mute);margin-left:8px;font-weight:600}
+.quote .d{min-height:24px}
 .quote .d{font:600 16px Barlow,sans-serif;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
 .quote .d em{font-style:normal;color:var(--acc)}
 .fig{position:relative;height:300px;margin:8px 0 0;touch-action:pan-y;cursor:crosshair}
@@ -95,16 +113,18 @@ tr.sep td{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padd
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){header{gap:12px}.hero{padding-top:24px}.hero img{width:64px;height:64px}.stat{padding:8px 10px 10px}.stat b{font-size:24px}.quote .v{font-size:44px}.fig{height:220px}table{font-size:13px}td{font-size:16px;padding:10px 8px}}
+@media(max-width:600px){.hero{padding-top:20px}.hero .ph{width:72px;height:72px;min-width:72px}.quote{margin-left:0;text-align:left;width:100%}.stat{padding:8px 10px 10px}.stat b{font-size:24px}.quote .v{font-size:44px}.fig{height:220px}table{font-size:13px}td{font-size:16px;padding:10px 8px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">GAME LOG</div>
-    <div class="search">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search any NBA player" autocomplete="off" spellcheck="false" aria-label="Player name" role="combobox" aria-controls="sugg" aria-expanded="false">
+    <div class="search" id="search">
+      <div class="sbox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search any NBA player" autocomplete="off" spellcheck="false" aria-label="Player name" role="combobox" aria-controls="sugg" aria-expanded="false">
+        <div class="sspin" aria-hidden="true"></div><kbd>/</kbd>
+      </div>
       <ul id="sugg" class="sugg" role="listbox"></ul>
     </div>
   </header>
@@ -143,32 +163,51 @@ function setTeam(t){
 }
 
 /* ---------- search ---------- */
-q.addEventListener('input',()=>{clearTimeout(timer);const v=q.value.trim();if(v.length<2){hide();return}timer=setTimeout(()=>search(v),180)});
+const box=$('#search'),cache=new Map();
+const headshot=id=>`https://a.espncdn.com/i/headshots/nba/players/full/${encodeURIComponent(id)}.png`;
+let recents=[];try{recents=JSON.parse(localStorage.getItem('gl-recent')||'[]')}catch(e){}
+q.addEventListener('input',()=>{clearTimeout(timer);const v=q.value.trim();if(!v){showRecents();return}if(v.length<2)return;timer=setTimeout(()=>search(v),120)});
+q.addEventListener('focus',()=>{q.select();if(!q.value.trim())showRecents();else if(items.length)paintSugg()});
 q.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;paintSugg()}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;markSel()}
   else if(e.key==='Enter'){e.preventDefault();const it=items[sel<0?0:sel];if(it)pick(it)}
-  else if(e.key==='Escape')hide();
+  else if(e.key==='Escape'){hide();q.blur()}
 });
-document.addEventListener('click',e=>{if(!e.target.closest('.search'))hide()});
+addEventListener('keydown',e=>{if((e.key==='/'||(e.key==='k'&&(e.metaKey||e.ctrlKey)))&&document.activeElement!==q){e.preventDefault();q.focus()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))hide()});
 async function search(v){
-  const id=++reqId;
+  const id=++reqId,key=v.toLowerCase();
+  if(cache.has(key)){items=cache.get(key);sel=items.length?0:-1;paintSugg(v);return}
+  box.classList.add('busy');
   try{
-    const r=await fetch(`${API}/search?query=${encodeURIComponent(v)}&limit=8&type=player&sport=basketball&league=nba`);
+    const r=await fetch(`${API}/search?query=${encodeURIComponent(v)}&limit=15&type=player&sport=basketball&league=nba`);
     const j=await r.json();if(id!==reqId)return;
-    items=(j.items||[]).filter(i=>i.league==='nba').sort((a,b)=>(b.isActive?1:0)-(a.isActive?1:0)).slice(0,8);
-    sel=items.length?0:-1;paintSugg();
-  }catch(e){if(id===reqId){items=[];sugg.innerHTML='<li>Search is unavailable right now.</li>';show()}}
+    let list=(j.items||[]).filter(i=>i.league==='nba');
+    const active=list.filter(i=>i.isActive!==false&&!i.isRetired);if(active.length)list=active;
+    items=list.slice(0,7).map(i=>({id:i.id,name:i.displayName,team:teamName(i)}));
+    cache.set(key,items);sel=items.length?0:-1;paintSugg(v);
+  }catch(e){if(id===reqId){items=[];sugg.innerHTML='<li class="empty">Search is unavailable right now</li>';show()}}
+  finally{if(id===reqId)box.classList.remove('busy')}
 }
-function teamOf(i){const t=(i.teamRelationships||[])[0];return t?.core?.abbreviation||t?.displayName||''}
-function paintSugg(){
-  if(!items.length){sugg.innerHTML='<li style="cursor:default">No NBA players found</li>';show();return}
-  sugg.innerHTML=items.map((i,k)=>`<li role="option" data-k="${k}" aria-selected="${k===sel}"><img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(i.id)}.png&w=96&h=70" onerror="this.style.visibility='hidden'"><span>${esc(i.displayName)}</span><small>${esc(teamOf(i))}</small></li>`).join('');
-  show();
+function teamName(i){const t=(i.teamRelationships||[])[0];return t?.displayName||t?.core?.displayName||''}
+function hl(name,v){const words=v.toLowerCase().split(/\s+/).filter(Boolean);return name.split(' ').map(w=>{const lw=w.toLowerCase();const m=words.find(x=>lw.startsWith(x));return m?`<mark>${esc(w.slice(0,m.length))}</mark>${esc(w.slice(m.length))}`:esc(w)}).join(' ')}
+function row(it,k,v){return `<li class="opt" role="option" data-k="${k}" aria-selected="${k===sel}" style="--i:${k}"><span class="ph"><img alt="" loading="lazy" src="${headshot(it.id)}" onerror="this.style.visibility='hidden'"></span><span><div class="nm">${v?hl(it.name,v):esc(it.name)}</div><div class="tm">${esc(it.team||'')}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>`}
+function paintSugg(v){
+  if(!items.length){sugg.innerHTML='<li class="empty">No NBA players match that</li>';show();return}
+  sugg.innerHTML=items.map((it,k)=>row(it,k,v)).join('');show();
 }
-sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-k]');if(li){e.preventDefault();pick(items[+li.dataset.k])}});
+function showRecents(){
+  items=recents.slice(0,5);sel=-1;
+  if(!items.length){hide();return}
+  sugg.innerHTML='<li class="hd">Recent</li>'+items.map((it,k)=>row(it,k,'')).join('');show();
+}
+function markSel(){sugg.querySelectorAll('li.opt').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===sel))}
+sugg.addEventListener('pointermove',e=>{const li=e.target.closest('li.opt');if(li&&+li.dataset.k!==sel){sel=+li.dataset.k;markSel()}});
+sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li.opt');if(li){e.preventDefault();pick(items[+li.dataset.k])}});
 function show(){sugg.classList.add('on');q.setAttribute('aria-expanded','true')}
 function hide(){sugg.classList.remove('on');q.setAttribute('aria-expanded','false')}
-function pick(it){hide();q.value=it.displayName;q.blur();load(it.id)}
+function remember(it){recents=[it,...recents.filter(r=>String(r.id)!==String(it.id))].slice(0,5);try{localStorage.setItem('gl-recent',JSON.stringify(recents))}catch(e){}}
+function pick(it){hide();q.value='';q.blur();remember(it);load(it.id)}
 
 /* ---------- load player ---------- */
 async function load(id){
@@ -181,7 +220,7 @@ async function load(id){
     state.player=a;state.games=parseLog(g,a);state.n=state.games.length;hover=-1;
     try{localStorage.setItem('gl-last',JSON.stringify({id,name:a.displayName}))}catch(e){}
     location.hash=String(id).replace(/\D/g,'');
-    setTeam(a.team);
+    setTeam(a.team);remember({id:String(a.id||id),name:a.displayName||'',team:a.team?.displayName||''});q.placeholder='Search another player';
     document.title=(a.displayName||'Player')+' game log';
     main.classList.remove('loading');render();
   }catch(e){if(my===reqId){main.classList.remove('loading');main.innerHTML='<div class="msg">Couldn\'t load this player. Check your connection and try again.</div>'}}
@@ -235,13 +274,13 @@ function tweenNum(el,to,dec=1){
 function render(){
   const a=state.player,G=state.games;
   const sub=[a.team?.displayName,a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).map(esc).join(' · ');
-  const hero=`<section class="hero rise"><img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(a.id)}.png&w=200&h=200" onerror="this.style.visibility='hidden'">
-    <div><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div></section>`;
-  if(!G.length){main.innerHTML=hero+'<div class="msg rise" style="--d:1">No games played yet this season.</div>';return}
+  const who=`<div class="who"><span class="ph"><img alt="" src="${headshot(a.id)}" onerror="this.style.visibility='hidden'"></span>
+    <div><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div></div>`;
+  if(!G.length){main.innerHTML=`<section class="hero rise">${who}</section><div class="msg rise" style="--d:1">No games played yet this season.</div>`;return}
+  const hero=`<section class="hero rise">${who}<div class="quote"><div class="v"><span id="qv" data-v="0">0.0</span><small id="ql"></small></div><div class="d" id="qd"></div></div></section>`;
   state.n=G.length;disp=null;hover=-1;
   main.innerHTML=hero+`
     <div class="stats rise" style="--d:1" role="group" aria-label="Stat">${STATS.map(([l])=>`<button class="stat" data-stat="${l}"><b data-avg="${l}" data-v="0">0.0</b><span>${l}</span></button>`).join('')}</div>
-    <div class="quote rise" style="--d:2"><div class="v"><span id="qv" data-v="0">0.0</span><small id="ql"></small></div><div class="d" id="qd"></div></div>
     <div class="fig rise" style="--d:3" id="fig"><svg id="svg" aria-label="Stat by game, line chart">
       <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".32"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>
       <clipPath id="clip"><rect id="cliprect" x="0" y="-20" width="0" height="2000"/></clipPath></defs>
@@ -375,7 +414,7 @@ main.addEventListener('click',e=>{
 const startId=location.hash.slice(1).replace(/\D/g,'');
 let last=null;try{last=JSON.parse(localStorage.getItem('gl-last')||'null')}catch(e){}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace(/\D/g,'');if(h&&String(state.player?.id)!==h)load(h)});
-if(startId)load(startId);else if(last?.id){q.value=last.name||'';load(last.id)}
+if(startId)load(startId);else if(last?.id)load(last.id);
 if(!startId&&!last)q.focus();
 }
 </script>
