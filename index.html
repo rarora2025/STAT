@@ -242,7 +242,7 @@ function drawChart(){
   const T=26,B=H-24;
   const x=i=>n<2?W/2:PADX+i*(W-2*PADX)/(n-1),y=v=>B-(v-lo)/(hi-lo||1)*(B-T);
   const pts=vals.map((v,i)=>[+x(i).toFixed(1),+y(v).toFixed(1)]);
-  const diff=ra-sa,tone=n===state.games.length||Math.abs(diff)<.05?'flat':diff>0?'up':'down';
+  const diff=ra-sa,all=n===state.games.length,td=all?mean(state.games.slice(0,5),key)-sa:diff,tone=Math.abs(td)<.05?'flat':td>0?'up':'down';
   const col=tone==='up'?'var(--win)':tone==='down'?'var(--loss)':'var(--team)';
   document.documentElement.style.setProperty('--lc',tone==='flat'?'var(--team)':tone==='up'?'#1f9d57':'#d6343b');
   const line=smooth(pts),area=line+`L${pts[n-1][0]},${B}L${pts[0][0]},${B}Z`;
@@ -267,7 +267,7 @@ function drawChart(){
   }else{
     tip.style.opacity=0;
     qv.innerHTML=`${ra.toFixed(1)}<small>${state.stat} avg</small>`;
-    qd.className='d '+tone;
+    qd.className='d '+(all?'flat':tone);
     qd.textContent=n===state.games.length?`Season average · ${n} games`:`${diff>0?'+':''}${diff.toFixed(1)} vs season avg (${sa.toFixed(1)})`;
   }
   svg.innerHTML=h;
