@@ -343,7 +343,7 @@ function paintHover(){
     hd.style.transform=`translate(${px}px,${py}px)`;hd.style.opacity=1;
     tip.textContent=`${fmtShort(g.date)} ${g.atVs} ${g.opp}`;tip.style.opacity=1;
     tip.style.transform=`translate(calc(${Math.max(64,Math.min(W-64,px))}px - 50%),-4px)`;
-    qv.dataset.v=g[key];qv.textContent=g[key];ql.textContent=state.stat;
+    cancelAnimationFrame(qv._r);qv.dataset.v=g[key];qv.textContent=g[key];ql.textContent=state.stat;
     const dd=g[key]-ra;qd.innerHTML=`<em>${dd>=0?'▲':'▼'} ${Math.abs(dd).toFixed(1)}</em> vs ${n}-game avg · ${esc(g.res)} ${esc(g.score)}`;
   }else{
     cross.style.opacity=0;hd.style.opacity=0;tip.style.opacity=0;
