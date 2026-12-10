@@ -45,7 +45,7 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .sspin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;flex:none;display:none}
 .search.busy .sspin{display:block}.search.busy kbd{display:none}
 @keyframes sp{to{transform:rotate(1turn)}}
-.drop{flex-basis:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease);margin:0 calc(-1*max(4vw,16px))}
+.drop{flex-basis:calc(100% + 2*max(4vw,16px));min-width:0;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease);margin:0 calc(-1*max(4vw,16px))}
 .drop.on{grid-template-rows:1fr}
 .dropin{overflow:hidden;min-height:0}
 .dhd{display:flex;justify-content:space-between;align-items:center;padding:14px max(4vw,16px) 0;font:600 13px Barlow,sans-serif;color:var(--mute)}
