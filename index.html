@@ -101,6 +101,12 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .seg{display:inline-flex;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:999px;padding:3px}
 .seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 14px Barlow,sans-serif;color:var(--mute);padding:7px 14px;border-radius:999px;transition:background .25s,color .25s}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.lft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:600 14px Barlow,sans-serif;color:var(--mute)}
+.sw .trk{position:relative;width:36px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);transition:background .25s}
+.sw .kn{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .3s var(--ease)}
+.sw[aria-checked=true]{color:var(--ink)}.sw[aria-checked=true] .trk{background:var(--acc)}.sw[aria-checked=true] .kn{transform:translateX(14px)}
+.sw:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 .tgt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tgt label{font:600 14px Barlow,sans-serif;color:var(--mute)}
 .step{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:999px;padding:3px}
@@ -394,6 +400,7 @@ function tweenNum(el,to,dec=1){
   el._r=requestAnimationFrame(step);
 }
 
+let shownums=(()=>{try{return localStorage.getItem('gl-nums')==='1'}catch(e){return false}})();
 let mode=(()=>{try{return localStorage.getItem('gl-mode')||'line'}catch(e){return'line'}})();
 const targets={};
 const fmtT=v=>Number.isInteger(v)?v.toFixed(0):v.toFixed(1);
@@ -427,7 +434,7 @@ function render(){
       </g>
       <g id="barg"></g>
       <line id="tl" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>
-      <g id="xl"></g>
+      <g id="vl"></g><g id="xl"></g>
       <line id="cross" x1="0" x2="0" stroke="var(--ink)" stroke-width="1" opacity="0"/>
       <circle id="hdot" cx="0" cy="0" r="6.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" opacity="0"/>
     </svg><div class="tip" id="tip"></div><div class="handle" id="hdl" role="slider" tabindex="0" aria-label="Drag target line"></div></div>
@@ -436,10 +443,10 @@ function render(){
       <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${G.length}" aria-label="Number of recent games"><output id="rngo"></output></label>
     </div>
     <div class="tools rise" style="--d:5">
-      <div class="seg" role="group" aria-label="Chart type">
+      <div class="lft"><div class="seg" role="group" aria-label="Chart type">
         <button data-mode="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>Line</button>
         <button data-mode="bars"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="16" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/></svg>Bars</button>
-      </div>
+      </div><button class="sw" id="nums" role="switch" aria-checked="${shownums}"><span class="trk"><span class="kn"></span></span>Numbers</button></div>
       <div class="tgt"><label for="tin">Target</label>
         <div class="step"><button data-step="-1" aria-label="Lower target">−</button><input id="tin" type="number" step="0.5" min="0" inputmode="decimal"><button data-step="1" aria-label="Raise target">+</button></div>
         <span class="hit" id="hit"></span><button class="reset" id="treset">Reset</button></div>
@@ -545,6 +552,8 @@ function drawChart(animate,intro){
       $('#barg').innerHTML=pts.map(([px,py],i)=>{const v=vals[i];const top=B-(B-py)*grow;const h=Math.max(0,B-top);
         return `<rect x="${(px-curBw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${curBw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(br,curBw/4).toFixed(1)}" fill="${v>t?'var(--up)':'var(--down)'}" opacity="${hover>=0&&hover!==i?.45:1}"/>`}).join('');
     }
+    const vl=$('#vl');
+    if(shownums){const fs=slot<18?9:slot<26?10.5:12;vl.innerHTML=pts.map(([px,py],i)=>{const v=vals[i];const top=mode==='bars'?B-(B-py)*grow:py;return `<text x="${px.toFixed(1)}" y="${(top-(mode==='bars'?5:9)).toFixed(1)}" text-anchor="middle" style="font:700 ${fs}px 'Barlow Condensed',sans-serif;fill:${v>t?'var(--up)':'var(--down)'}">${v}</text>`}).join('')}else vl.innerHTML='';
     disp={pts,ty:tY,mode,bw:curBw};
   };
   const cr=$('#cliprect');
@@ -594,6 +603,7 @@ function drawTable(){
 }
 main.addEventListener('click',e=>{
   const st=e.target.closest('[data-step]');if(st){setTgt(tgt()+(+st.dataset.step)*.5,true);return}
+  if(e.target.closest('#nums')){shownums=!shownums;try{localStorage.setItem('gl-nums',shownums?'1':'0')}catch(_){}$('#nums').setAttribute('aria-checked',shownums);drawChart(false);return}
   const md=e.target.closest('[data-mode]');if(md){if(md.dataset.mode!==mode){mode=md.dataset.mode;try{localStorage.setItem('gl-mode',mode)}catch(_){}disp=null;update(true)}return}
   const b=e.target.closest('[data-n],[data-stat]');if(!b||b.disabled)return;
   if(b.dataset.n)state.n=+b.dataset.n;else state.stat=b.dataset.stat;
