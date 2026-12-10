@@ -13,7 +13,7 @@
    IDEA: the player's team colour is the only colour, like a ticker in its brand.
    PICTURE: one full-width line chart that morphs as you change range or stat.
    COLOUR and TYPE: near-black or white ground, one accent from the team. Barlow Condensed numbers.
-   LAYOUT: search, name, stat row, chart tools (mode, target), chart, slider, table. */
+   LAYOUT: search, name with stat row, chart, range, chart tools (mode, target), table. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#f2f3f5);--mute:light-dark(#6b7280,#8b919b);--line:light-dark(#eceef1,#1d2026);--soft:light-dark(#f4f5f7,#16181c);--acc:light-dark(#1d428a,#6f9cf0);--up:light-dark(#14894a,#34d27b);--down:light-dark(#d1343b,#ff5c5c);--ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -56,23 +56,24 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .hero h1{margin:0;font:700 clamp(34px,6vw,54px)/1 "Barlow Condensed",sans-serif}
 .hero .sub{color:var(--mute);margin-top:4px}
 .stats{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;max-width:100%}
-.stat{all:unset;cursor:pointer;padding:8px 14px 10px;border-radius:12px;text-align:left;flex:none;position:relative;transition:background .2s}
+.stat{all:unset;cursor:pointer;padding:9px 14px 6px;border-radius:12px;text-align:left;flex:none;position:relative;transition:background .25s,box-shadow .25s}
 .stat:hover{background:var(--soft)}
+.stat b{color:color-mix(in srgb,var(--ink) 55%,transparent)}
 .stat b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;transition:color .3s}
 .stat span{font:600 13px Barlow,sans-serif;color:var(--mute)}
-.stat::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:var(--acc);transform:scaleX(0);transition:transform .35s var(--ease)}
-.stat[aria-pressed=true] b{color:var(--acc)}
-.stat[aria-pressed=true]::after{transform:scaleX(1)}
+.stat[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+.stat[aria-pressed=true] b{color:var(--ink)}
+.stat[aria-pressed=true] span{color:var(--acc)}
 .stat:focus-visible,.chip:focus-visible,th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-top:26px}
-.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-top:16px}
+.seg{display:inline-flex;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:999px;padding:3px}
 .seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 14px Barlow,sans-serif;color:var(--mute);padding:7px 14px;border-radius:999px;transition:background .25s,color .25s}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .tgt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tgt label{font:600 14px Barlow,sans-serif;color:var(--mute)}
-.step{display:inline-flex;align-items:center;background:var(--soft);border-radius:999px;padding:3px}
-.step button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font:600 20px/1 Barlow,sans-serif;color:var(--ink);transition:background .15s}
-.step button:hover{background:var(--bg)}
+.step{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:999px;padding:3px}
+.step button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font:600 20px/1 Barlow,sans-serif;color:var(--acc);transition:background .15s}
+.step button:hover{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .step input{width:62px;text-align:center;font:700 20px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--ink);outline:none;-moz-appearance:textfield}
 .step input::-webkit-inner-spin-button{display:none}
 .hit{font:600 14px Barlow,sans-serif;color:var(--mute);white-space:nowrap}
@@ -86,10 +87,10 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .fig text{font:500 12px Barlow,sans-serif;fill:var(--mute)}
 #cross,#hdot,#tip{transition:transform .14s var(--ease),opacity .2s}
 .tip{position:absolute;top:0;left:0;pointer-events:none;font:600 13px Barlow,sans-serif;color:var(--ink);background:var(--soft);padding:3px 9px;border-radius:999px;white-space:nowrap;opacity:0}
-.handle{position:absolute;right:0;translate:0 -50%;font:700 13px "Barlow Condensed",sans-serif;color:var(--bg);background:var(--ink);padding:3px 10px;border-radius:999px;cursor:ns-resize;touch-action:none;user-select:none;box-shadow:0 2px 8px rgb(0 0 0/.25)}
+.handle{position:absolute;right:0;translate:0 -50%;font:700 13px "Barlow Condensed",sans-serif;color:var(--bg);background:var(--acc);padding:3px 10px;border-radius:999px;cursor:ns-resize;touch-action:none;user-select:none;box-shadow:0 2px 8px rgb(0 0 0/.25)}
 .handle::before{content:"";position:absolute;inset:-10px -6px}
 .fig.drag{cursor:ns-resize}
-.range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px;padding-top:4px}
 .chips{display:flex;gap:2px;position:relative}
 .chip{all:unset;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);padding:8px 12px;border-radius:999px;min-width:28px;text-align:center;transition:color .2s,background .25s}
 .chip[aria-pressed=true]{color:var(--bg);background:var(--acc)}
@@ -302,15 +303,6 @@ function render(){
   state.n=G.length;disp=null;hover=-1;
   main.innerHTML=`<section class="hero rise">${who}
     <div class="stats" role="group" aria-label="Stat">${STATS.map(([l])=>`<button class="stat" data-stat="${l}"><b data-avg="${l}" data-v="0">0.0</b><span>${l}</span><i data-dl="${l}"></i></button>`).join('')}</div></section>
-    <div class="tools rise" style="--d:2">
-      <div class="seg" role="group" aria-label="Chart type">
-        <button data-mode="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>Line</button>
-        <button data-mode="bars"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="16" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/></svg>Bars</button>
-      </div>
-      <div class="tgt"><label for="tin">Target</label>
-        <div class="step"><button data-step="-1" aria-label="Lower target">−</button><input id="tin" type="number" step="0.5" min="0" inputmode="decimal"><button data-step="1" aria-label="Raise target">+</button></div>
-        <span class="hit" id="hit"></span><button class="reset" id="treset">Reset</button></div>
-    </div>
     <div class="fig rise" style="--d:3" id="fig"><svg id="svg" aria-label="Stat by game chart">
       <defs>
         <linearGradient id="gu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--up)" stop-opacity=".30"/><stop offset="1" stop-color="var(--up)" stop-opacity=".04"/></linearGradient>
@@ -324,7 +316,7 @@ function render(){
         <g clip-path="url(#cd)"><path id="ad" fill="url(#gd)"/><path id="ld" fill="none" stroke="var(--down)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/></g>
       </g>
       <g id="barg"></g>
-      <line id="tl" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>
+      <line id="tl" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>
       <g id="xl"></g>
       <line id="cross" x1="0" x2="0" stroke="var(--ink)" stroke-width="1" opacity="0"/>
       <circle id="hdot" cx="0" cy="0" r="6.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" opacity="0"/>
@@ -333,7 +325,16 @@ function render(){
       <div class="chips" role="group" aria-label="Games">${PRESETS.map(p=>`<button class="chip" data-n="${p}" ${p>G.length?'disabled':''}>L${p}</button>`).join('')}<button class="chip" data-n="${G.length}">All</button></div>
       <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${G.length}" aria-label="Number of recent games"><output id="rngo"></output></label>
     </div>
-    <div class="scroll rise" style="--d:5"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
+    <div class="tools rise" style="--d:5">
+      <div class="seg" role="group" aria-label="Chart type">
+        <button data-mode="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>Line</button>
+        <button data-mode="bars"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="16" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/></svg>Bars</button>
+      </div>
+      <div class="tgt"><label for="tin">Target</label>
+        <div class="step"><button data-step="-1" aria-label="Lower target">−</button><input id="tin" type="number" step="0.5" min="0" inputmode="decimal"><button data-step="1" aria-label="Raise target">+</button></div>
+        <span class="hit" id="hit"></span><button class="reset" id="treset">Reset</button></div>
+    </div>
+    <div class="scroll rise" style="--d:6"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
   const fig=$('#fig'),svg=$('#svg');
   let dragging=false;
   const yToV=cy=>{const {lo,hi,T,B}=geo;return lo+(B-cy)/(B-T)*(hi-lo)};
