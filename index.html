@@ -13,8 +13,8 @@
    IDEA: the player's team colour is the only colour, like a ticker in its brand.
    PICTURE: one full-width line chart that morphs as you change range or stat.
    COLOUR and TYPE: near-black or white ground, one accent from the team. Barlow Condensed numbers.
-   LAYOUT: floating search, name with big quote at right, stat row, chart, slider, table. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#f2f3f5);--mute:light-dark(#6b7280,#8b919b);--line:light-dark(#eceef1,#1d2026);--soft:light-dark(#f4f5f7,#16181c);--acc:light-dark(#1d428a,#6f9cf0);--ease:cubic-bezier(.22,1,.36,1)}
+   LAYOUT: search, name, stat row, chart tools (mode, target), chart, slider, table. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0e);--ink:light-dark(#0e1013,#f2f3f5);--mute:light-dark(#6b7280,#8b919b);--line:light-dark(#eceef1,#1d2026);--soft:light-dark(#f4f5f7,#16181c);--acc:light-dark(#1d428a,#6f9cf0);--up:light-dark(#14894a,#34d27b);--down:light-dark(#d1343b,#ff5c5c);--ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
@@ -24,9 +24,8 @@ body{margin:0;background:radial-gradient(1200px 420px at 50% -160px,color-mix(in
 header{position:sticky;top:0;z-index:10;padding:16px 0 10px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px);background:linear-gradient(var(--bg) 60%,transparent)}
 .search{position:relative;max-width:640px;margin:0 auto}
 .sbox{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding:0 10px 0 18px;border-radius:18px;background:color-mix(in srgb,var(--soft) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 8px 30px rgb(0 0 0/.12);transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
-.sbox:focus-within{box-shadow:0 0 0 2px var(--acc),0 0 0 8px color-mix(in srgb,var(--acc) 16%,transparent),0 18px 50px rgb(0 0 0/.25);transform:translateY(-1px)}
+.sbox:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent)}
 .sbox>svg{flex:none;color:var(--mute);transition:color .3s}
-.sbox:focus-within>svg{color:var(--acc)}
 .search input{flex:1;height:100%;font:500 18px Barlow,sans-serif;border:0;background:none;color:var(--ink);outline:none;padding:0}
 .search input::placeholder{color:var(--mute)}
 .search input::-webkit-search-cancel-button{display:none}
@@ -35,8 +34,10 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .sspin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;flex:none;display:none}
 .search.busy .sspin{display:block}.search.busy kbd{display:none}
 @keyframes sp{to{transform:rotate(1turn)}}
-.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 10px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 24px 60px rgb(0 0 0/.3),0 0 0 1px var(--line);list-style:none;margin:0;padding:8px;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .18s,transform .3s var(--ease)}
-.sugg.on{opacity:1;transform:none;pointer-events:auto}
+.drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
+.drop.on{grid-template-rows:1fr}
+.sugg{overflow:hidden;list-style:none;margin:0;padding:0 0 0;opacity:0;transition:opacity .2s,padding .32s var(--ease)}
+.drop.on .sugg{opacity:1;padding:10px 0 6px}
 .sugg .hd{font:600 12px Barlow,sans-serif;color:var(--mute);padding:6px 12px 4px;cursor:default;min-height:0}
 .sugg li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:12px;cursor:pointer;min-height:56px;animation:rise .35s var(--ease) both;animation-delay:calc(var(--i,0)*25ms)}
 .sugg li.opt[aria-selected=true]{background:var(--soft)}
@@ -63,19 +64,31 @@ kbd{font:600 12px Barlow,sans-serif;color:var(--mute);border:1px solid var(--lin
 .stat[aria-pressed=true] b{color:var(--acc)}
 .stat[aria-pressed=true]::after{transform:scaleX(1)}
 .stat:focus-visible,.chip:focus-visible,th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.quote{margin-left:auto;text-align:right;min-width:220px}
-.quote .v{font:700 54px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
-.quote .v small{font-size:20px;color:var(--mute);margin-left:8px;font-weight:600}
-.quote .d{min-height:24px}
-.quote .d{font:600 16px Barlow,sans-serif;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
-.quote .d em{font-style:normal;color:var(--acc)}
-.fig{position:relative;height:300px;margin:8px 0 0;touch-action:pan-y;cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-top:26px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 14px Barlow,sans-serif;color:var(--mute);padding:7px 14px;border-radius:999px;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.tgt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tgt label{font:600 14px Barlow,sans-serif;color:var(--mute)}
+.step{display:inline-flex;align-items:center;background:var(--soft);border-radius:999px;padding:3px}
+.step button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font:600 20px/1 Barlow,sans-serif;color:var(--ink);transition:background .15s}
+.step button:hover{background:var(--bg)}
+.step input{width:62px;text-align:center;font:700 20px "Barlow Condensed",sans-serif;border:0;background:none;color:var(--ink);outline:none;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}
+.hit{font:600 14px Barlow,sans-serif;color:var(--mute);white-space:nowrap}
+.hit b{color:var(--up)}
+.reset{all:unset;cursor:pointer;font:600 13px Barlow,sans-serif;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.seg button:focus-visible,.step button:focus-visible,.reset:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stat i{display:block;font:600 13px Barlow,sans-serif;font-style:normal;height:18px;margin-top:2px;opacity:0;transition:opacity .25s}
+.stat i.up{color:var(--up)}.stat i.down{color:var(--down)}.stat i.on{opacity:1}
+.fig{position:relative;height:300px;margin:14px 0 0;touch-action:pan-y;cursor:crosshair}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fig text{font:500 12px Barlow,sans-serif;fill:var(--mute)}
 #cross,#hdot,#tip{transition:transform .14s var(--ease),opacity .2s}
 .tip{position:absolute;top:0;left:0;pointer-events:none;font:600 13px Barlow,sans-serif;color:var(--ink);background:var(--soft);padding:3px 9px;border-radius:999px;white-space:nowrap;opacity:0}
-.pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(3.2);opacity:0}}
+.handle{position:absolute;right:0;translate:0 -50%;font:700 13px "Barlow Condensed",sans-serif;color:var(--bg);background:var(--ink);padding:3px 10px;border-radius:999px;cursor:ns-resize;touch-action:none;user-select:none;box-shadow:0 2px 8px rgb(0 0 0/.25)}
+.handle::before{content:"";position:absolute;inset:-10px -6px}
+.fig.drag{cursor:ns-resize}
 .range{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
 .chips{display:flex;gap:2px;position:relative}
 .chip{all:unset;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);padding:8px 12px;border-radius:999px;min-width:28px;text-align:center;transition:color .2s,background .25s}
@@ -113,7 +126,7 @@ tr.sep td{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padd
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){.hero{padding-top:20px}.hero .ph{width:72px;height:72px;min-width:72px}.quote{margin-left:0;text-align:left;width:100%}.stat{padding:8px 10px 10px}.stat b{font-size:24px}.quote .v{font-size:44px}.fig{height:220px}table{font-size:13px}td{font-size:16px;padding:10px 8px}}
+@media(max-width:600px){.hero{padding-top:20px}.hero .ph{width:72px;height:72px;min-width:72px}.stat{padding:8px 10px 10px}.stat b{font-size:24px}.fig{height:220px}table{font-size:13px}td{font-size:16px;padding:10px 8px}}
 </style>
 </head>
 <body>
@@ -125,7 +138,7 @@ main{transition:opacity .25s}main.loading{opacity:.35;pointer-events:none}
         <input id="q" type="search" placeholder="Search any NBA player" autocomplete="off" spellcheck="false" aria-label="Player name" role="combobox" aria-controls="sugg" aria-expanded="false">
         <div class="sspin" aria-hidden="true"></div><kbd>/</kbd>
       </div>
-      <ul id="sugg" class="sugg" role="listbox"></ul>
+      <div class="drop" id="drop"><ul id="sugg" class="sugg" role="listbox"></ul></div>
     </div>
   </header>
   <main id="main"><div class="msg rise">Type a player's name to see this season's game log.</div></main>
@@ -204,8 +217,8 @@ function showRecents(){
 function markSel(){sugg.querySelectorAll('li.opt').forEach(li=>li.setAttribute('aria-selected',+li.dataset.k===sel))}
 sugg.addEventListener('pointermove',e=>{const li=e.target.closest('li.opt');if(li&&+li.dataset.k!==sel){sel=+li.dataset.k;markSel()}});
 sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li.opt');if(li){e.preventDefault();pick(items[+li.dataset.k])}});
-function show(){sugg.classList.add('on');q.setAttribute('aria-expanded','true')}
-function hide(){sugg.classList.remove('on');q.setAttribute('aria-expanded','false')}
+function show(){$('#drop').classList.add('on');q.setAttribute('aria-expanded','true')}
+function hide(){$('#drop').classList.remove('on');q.setAttribute('aria-expanded','false')}
 function remember(it){recents=[it,...recents.filter(r=>String(r.id)!==String(it.id))].slice(0,5);try{localStorage.setItem('gl-recent',JSON.stringify(recents))}catch(e){}}
 function pick(it){hide();q.value='';q.blur();remember(it);load(it.id)}
 
@@ -271,35 +284,78 @@ function tweenNum(el,to,dec=1){
   el._r=requestAnimationFrame(step);
 }
 
+let mode=(()=>{try{return localStorage.getItem('gl-mode')||'line'}catch(e){return'line'}})();
+const targets={};
+const fmtT=v=>Number.isInteger(v)?v.toFixed(0):v.toFixed(1);
+function tgt(){const k=keyOf();if(targets[k]==null)targets[k]=Math.max(.5,Math.floor(mean(state.games,k))+.5);return targets[k]}
+function setTgt(v,anim){const k=keyOf();targets[k]=Math.max(0,Math.round(v*2)/2);drawChart(anim);paintTools();drawTable()}
+
 function render(){
   const a=state.player,G=state.games;
+  for(const k in targets)delete targets[k];
   const sub=[a.team?.displayName,a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).map(esc).join(' · ');
   const who=`<div class="who"><span class="ph"><img alt="" src="${headshot(a.id)}" onerror="this.style.visibility='hidden'"></span>
     <div><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div></div>`;
-  if(!G.length){main.innerHTML=`<section class="hero rise">${who}</section><div class="msg rise" style="--d:1">No games played yet this season.</div>`;return}
-  const hero=`<section class="hero rise">${who}<div class="quote"><div class="v"><span id="qv" data-v="0">0.0</span><small id="ql"></small></div><div class="d" id="qd"></div></div></section>`;
+  const hero=`<section class="hero rise">${who}</section>`;
+  if(!G.length){main.innerHTML=hero+'<div class="msg rise" style="--d:1">No games played yet this season.</div>';return}
   state.n=G.length;disp=null;hover=-1;
   main.innerHTML=hero+`
-    <div class="stats rise" style="--d:1" role="group" aria-label="Stat">${STATS.map(([l])=>`<button class="stat" data-stat="${l}"><b data-avg="${l}" data-v="0">0.0</b><span>${l}</span></button>`).join('')}</div>
-    <div class="fig rise" style="--d:3" id="fig"><svg id="svg" aria-label="Stat by game, line chart">
-      <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".32"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>
-      <clipPath id="clip"><rect id="cliprect" x="0" y="-20" width="0" height="2000"/></clipPath></defs>
-      <line id="avgl" stroke="var(--mute)" stroke-dasharray="2 5" stroke-width="1" opacity=".8"/><text id="avgt" text-anchor="end"></text>
-      <g clip-path="url(#clip)"><path id="area" fill="url(#gf)"/><path id="line" fill="none" stroke="var(--acc)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/></g>
-      <circle id="lastp" class="pulse" r="5" fill="var(--acc)"/><circle id="lastd" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>
+    <div class="stats rise" style="--d:1" role="group" aria-label="Stat">${STATS.map(([l])=>`<button class="stat" data-stat="${l}"><b data-avg="${l}" data-v="0">0.0</b><span>${l}</span><i data-dl="${l}"></i></button>`).join('')}</div>
+    <div class="tools rise" style="--d:2">
+      <div class="seg" role="group" aria-label="Chart type">
+        <button data-mode="line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>Line</button>
+        <button data-mode="bars"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="11" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="16" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/></svg>Bars</button>
+      </div>
+      <div class="tgt"><label for="tin">Target</label>
+        <div class="step"><button data-step="-1" aria-label="Lower target">−</button><input id="tin" type="number" step="0.5" min="0" inputmode="decimal"><button data-step="1" aria-label="Raise target">+</button></div>
+        <span class="hit" id="hit"></span><button class="reset" id="treset">Reset</button></div>
+    </div>
+    <div class="fig rise" style="--d:3" id="fig"><svg id="svg" aria-label="Stat by game chart">
+      <defs>
+        <linearGradient id="gu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--up)" stop-opacity=".30"/><stop offset="1" stop-color="var(--up)" stop-opacity=".04"/></linearGradient>
+        <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--down)" stop-opacity=".04"/><stop offset="1" stop-color="var(--down)" stop-opacity=".30"/></linearGradient>
+        <clipPath id="cu"><rect id="cur" x="-20" y="-20" width="0" height="0"/></clipPath>
+        <clipPath id="cd"><rect id="cdr" x="-20" y="0" width="0" height="0"/></clipPath>
+        <clipPath id="clip"><rect id="cliprect" x="-20" y="-20" width="0" height="2000"/></clipPath>
+      </defs>
+      <g id="lineg" clip-path="url(#clip)">
+        <g clip-path="url(#cu)"><path id="au" fill="url(#gu)"/><path id="lu" fill="none" stroke="var(--up)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/></g>
+        <g clip-path="url(#cd)"><path id="ad" fill="url(#gd)"/><path id="ld" fill="none" stroke="var(--down)" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round"/></g>
+      </g>
+      <g id="barg"></g>
+      <line id="tl" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/>
       <g id="xl"></g>
       <line id="cross" x1="0" x2="0" stroke="var(--ink)" stroke-width="1" opacity="0"/>
-      <circle id="hdot" cx="0" cy="0" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="3" opacity="0"/>
-    </svg><div class="tip" id="tip"></div></div>
+      <circle id="hdot" cx="0" cy="0" r="6.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" opacity="0"/>
+    </svg><div class="tip" id="tip"></div><div class="handle" id="hdl" role="slider" tabindex="0" aria-label="Drag target line"></div></div>
     <div class="range rise" style="--d:4">
       <div class="chips" role="group" aria-label="Games">${PRESETS.map(p=>`<button class="chip" data-n="${p}" ${p>G.length?'disabled':''}>L${p}</button>`).join('')}<button class="chip" data-n="${G.length}">All</button></div>
       <label class="slide"><input id="rng" type="range" min="${Math.min(2,G.length)}" max="${G.length}" step="1" value="${G.length}" aria-label="Number of recent games"><output id="rngo"></output></label>
     </div>
     <div class="scroll rise" style="--d:5"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>`;
-  const fig=$('#fig');
-  const onMove=e=>{if(!geo||geo.n<2)return;const r=fig.getBoundingClientRect();const i=Math.round((e.clientX-r.left-geo.px)/geo.step);const h=Math.max(0,Math.min(geo.n-1,i));if(h!==hover){hover=h;paintHover()}};
-  fig.addEventListener('pointermove',onMove);fig.addEventListener('pointerdown',onMove);
-  fig.addEventListener('pointerleave',()=>{hover=-1;paintHover()});
+  const fig=$('#fig'),svg=$('#svg');
+  let dragging=false;
+  const yToV=cy=>{const {lo,hi,T,B}=geo;return lo+(B-cy)/(B-T)*(hi-lo)};
+  const rel=e=>{const r=fig.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const scrub=e=>{if(!geo)return;const[cx]=rel(e);const h=Math.max(0,Math.min(geo.n-1,Math.floor(cx/geo.slot)));if(h!==hover){hover=h;paintHover()}};
+  fig.addEventListener('pointerdown',e=>{
+    if(!geo)return;const[,cy]=rel(e);
+    if(e.target.id==='hdl'||Math.abs(cy-geo.ty)<12){dragging=true;fig.classList.add('drag');fig.setPointerCapture(e.pointerId);hover=-1;paintHover();e.preventDefault();return}
+    scrub(e);
+  });
+  fig.addEventListener('pointermove',e=>{
+    if(dragging){const[,cy]=rel(e);setTgt(yToV(Math.max(geo.T,Math.min(geo.B,cy))),false);return}
+    if(geo){const[,cy]=rel(e);fig.style.cursor=Math.abs(cy-geo.ty)<12?'ns-resize':''}
+    scrub(e);
+  });
+  const end=()=>{if(dragging){dragging=false;fig.classList.remove('drag');drawChart(false)}};
+  fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
+  fig.addEventListener('pointerleave',()=>{if(!dragging){hover=-1;paintHover()}});
+  $('#hdl').addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setTgt(tgt()+.5,true)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setTgt(tgt()-.5,true)}});
+  const tin=$('#tin');
+  tin.addEventListener('change',()=>{const v=parseFloat(tin.value);if(!isNaN(v))setTgt(v,true);else paintTools()});
+  tin.addEventListener('keydown',e=>{if(e.key==='Enter')tin.blur()});
+  $('#treset').addEventListener('click',()=>{delete targets[keyOf()];setTgt(tgt(),true)});
   $('#rng').addEventListener('input',e=>{state.n=+e.target.value;update()});
   if(window.__ro)window.__ro.disconnect();
   let lastW=fig.clientWidth;window.__ro=new ResizeObserver(()=>{const w=fig.clientWidth;if(disp&&w!==lastW){lastW=w;drawChart(false)}});window.__ro.observe(fig);
@@ -307,17 +363,30 @@ function render(){
 }
 function update(first){
   const G=state.games,n=state.n,list=shown();
-  for(const [l,k] of STATS){const el=document.querySelector(`[data-avg="${l}"]`);if(el)tweenNum(el,mean(list,k))}
+  for(const [l,k] of STATS){
+    const el=document.querySelector(`[data-avg="${l}"]`);if(el)tweenNum(el,mean(list,k));
+    const dl=document.querySelector(`[data-dl="${l}"]`);if(!dl)continue;
+    const d=mean(list,k)-mean(G,k);
+    if(l===state.stat&&n<G.length&&Math.abs(d)>=.05){dl.className=`on ${d>0?'up':'down'}`;dl.textContent=`${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}`}
+    else{dl.className='';}
+  }
   document.querySelectorAll('.stat').forEach(b=>b.setAttribute('aria-pressed',b.dataset.stat===state.stat));
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   const r=$('#rng');if(+r.value!==n)r.value=n;
   r.style.setProperty('--p',((n-r.min)/Math.max(1,r.max-r.min)*100)+'%');
   $('#rngo').textContent=n===G.length?`All ${n} games`:`Last ${n} games`;
-  hover=-1;drawChart(!first,first);paintHover();drawTable();
+  hover=-1;drawChart(!first,first);paintHover();paintTools();drawTable();
 }
-const PADX=6,PADR=6;
+function paintTools(){
+  const t=tgt(),list=shown(),k=keyOf();
+  const tin=$('#tin');if(tin&&document.activeElement!==tin)tin.value=fmtT(t);
+  const over=list.filter(g=>g[k]>t).length;
+  const h=$('#hit');if(h)h.innerHTML=`Over in <b>${over}</b> of ${list.length} · ${Math.round(over/Math.max(1,list.length)*100)}%`;
+  const hd=$('#hdl');if(hd)hd.setAttribute('aria-valuenow',t);
+}
 function smooth(p){
-  if(p.length<3)return'M'+p.map(q=>q.join(',')).join('L');
+  if(p.length<3)return'M'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L');
   const n=p.length,dx=[],m=[],t=[];
   for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0]||1e-6;m[i]=(p[i+1][1]-p[i][1])/dx[i]}
   t[0]=m[0];t[n-1]=m[n-2];
@@ -326,7 +395,7 @@ function smooth(p){
   for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(p[i][0]+h).toFixed(1)},${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)},${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)},${p[i+1][1].toFixed(1)}`}
   return d;
 }
-function sample(pts,x){ // y of a polyline at x
+function sample(pts,x){
   if(x<=pts[0][0])return pts[0][1];
   for(let i=1;i<pts.length;i++)if(x<=pts[i][0]){const a=pts[i-1],b=pts[i],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k}
   return pts[pts.length-1][1];
@@ -334,62 +403,68 @@ function sample(pts,x){ // y of a polyline at x
 function drawChart(animate,intro){
   const svg=$('#svg');if(!svg)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const key=keyOf(),list=[...shown()].reverse(),n=list.length;
-  const vals=list.map(g=>g[key]),ra=mean(list,key);
-  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(1,(hi-lo)*.18);lo=Math.max(0,lo-pad);hi+=pad;
-  const T=30,B=H-28,step=n<2?0:(W-PADX-PADR)/(n-1);
-  const x=i=>n<2?W/2:PADX+i*step,y=v=>B-(v-lo)/((hi-lo)||1)*(B-T);
-  const target=vals.map((v,i)=>[x(i),y(v)]),ya=y(ra);
-  geo={n,px:PADX,step,list,key,ra,target,T,B,W};
-  // labels and quote snap immediately
-  const k=Math.min(n,W<520?3:5),lab=[];for(let j=0;j<k;j++){const i=k<2?0:Math.round(j*(n-1)/(k-1));if(!lab.includes(i))lab.push(i)}
-  $('#xl').innerHTML=lab.map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${esc(fmtShort(list[i].date))}</text>`).join('');
-  const from=disp&&animate&&!RM.matches?target.map(([tx])=>[tx,sample(disp.pts,tx)]):null;
-  const fromA=disp?disp.ya:ya;
+  const key=keyOf(),list=[...shown()].reverse(),n=list.length,t=tgt();
+  const vals=list.map(g=>g[key]);
+  let lo=Math.min(t,...vals),hi=Math.max(t,...vals);const pad=Math.max(1,(hi-lo)*.15);
+  lo=mode==='bars'?0:Math.max(0,lo-pad);hi+=pad;
+  const T=18,B=H-28,PW=W-(W<520?40:52),slot=PW/n;
+  const x=i=>slot*(i+.5),y=v=>B-(v-lo)/((hi-lo)||1)*(B-T);
+  const target=vals.map((v,i)=>[x(i),y(v)]),ty=y(t);
+  geo={n,slot,list,key,target,T,B,W,lo,hi,ty};
+  const k2=Math.min(n,W<520?3:5),lab=[];for(let j=0;j<k2;j++){const i=k2<2?0:Math.round(j*(n-1)/(k2-1));if(!lab.includes(i))lab.push(i)}
+  $('#xl').innerHTML=lab.map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0&&n>1?'start':i===n-1&&n>1?'end':'middle'}" ${i===0&&n>1?`dx="${-slot/2+2}"`:i===n-1&&n>1?`dx="${slot/2-2}"`:''}>${esc(fmtShort(list[i].date))}</text>`).join('');
+  const from=disp&&animate&&!RM.matches&&disp.mode===mode?target.map(([tx])=>[tx,sample(disp.pts,tx)]):null;
+  const fromT=disp&&disp.mode===mode?disp.ty:ty;
   cancelAnimationFrame(anim);
-  const paint=(pts,yav)=>{
-    const d=smooth(pts);
-    $('#line').setAttribute('d',d);
-    $('#area').setAttribute('d',d+`L${pts[n-1][0].toFixed(1)},${B}L${pts[0][0].toFixed(1)},${B}Z`);
-    $('#avgl').setAttribute('x1',0);$('#avgl').setAttribute('x2',W);$('#avgl').setAttribute('y1',yav);$('#avgl').setAttribute('y2',yav);
-    const at=$('#avgt');at.setAttribute('x',W);at.setAttribute('y',yav-7);at.textContent=`avg ${ra.toFixed(1)}`;
-    const [lx,ly]=pts[n-1];for(const id of['#lastp','#lastd']){$(id).setAttribute('cx',lx);$(id).setAttribute('cy',ly)}
-    disp={pts,ya:yav};
+  $('#lineg').style.display=mode==='line'?'':'none';$('#barg').style.display=mode==='bars'?'':'none';
+  const bw=Math.max(2,Math.min(30,slot*.62)),br=Math.min(6,bw/3);
+  const paint=(pts,tY,grow=1)=>{
+    const tl=$('#tl');tl.setAttribute('x1',0);tl.setAttribute('x2',W);tl.setAttribute('y1',tY);tl.setAttribute('y2',tY);
+    const hd=$('#hdl');hd.style.top=tY+'px';hd.textContent=fmtT(t);
+    if(mode==='line'){
+      const d=smooth(pts),base=`L${pts[n-1][0].toFixed(1)},${tY.toFixed(1)}L${pts[0][0].toFixed(1)},${tY.toFixed(1)}Z`;
+      for(const id of['#lu','#ld'])$(id).setAttribute('d',d);
+      for(const id of['#au','#ad'])$(id).setAttribute('d',d+base);
+      const cu=$('#cur'),cd=$('#cdr');
+      cu.setAttribute('width',W+40);cu.setAttribute('height',tY+20);
+      cd.setAttribute('y',tY);cd.setAttribute('width',W+40);cd.setAttribute('height',H);
+    }else{
+      $('#barg').innerHTML=pts.map(([px,py],i)=>{const v=vals[i];const top=B-(B-py)*grow;const h=Math.max(0,B-top);
+        return `<rect x="${(px-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${br}" fill="${v>t?'var(--up)':'var(--down)'}" opacity="${hover>=0&&hover!==i?.45:1}"/>`}).join('');
+    }
+    disp={pts,ty:tY,mode};
   };
   const cr=$('#cliprect');
   if(intro&&!RM.matches){
-    cr.setAttribute('width',0);paint(target,ya);
-    const t0=performance.now(),D=1100;
-    $('#lastd').style.opacity=$('#lastp').style.opacity=0;
-    const st=t=>{const k=Math.min(1,(t-t0)/D);cr.setAttribute('width',W*easeIO(k));if(k<1)anim=requestAnimationFrame(st);else{$('#lastd').style.opacity=$('#lastp').style.opacity=1}};
-    anim=requestAnimationFrame(st);
-  }else if(from){
-    cr.setAttribute('width',W+20);
-    const t0=performance.now(),D=520;
-    const st=t=>{const k=Math.min(1,(t-t0)/D),e=easeIO(k);
-      paint(target.map((p,i)=>[p[0],from[i][1]+(p[1]-from[i][1])*e]),fromA+(ya-fromA)*e);
+    const t0=performance.now(),D=mode==='line'?1000:700;
+    if(mode==='line'){cr.setAttribute('width',0);paint(target,ty);}
+    const st=tt=>{const k=Math.min(1,(tt-t0)/D),e=easeIO(k);
+      if(mode==='line')cr.setAttribute('width',(W+40)*e);else paint(target,ty,e);
       if(k<1)anim=requestAnimationFrame(st)};
     anim=requestAnimationFrame(st);
-  }else{cr.setAttribute('width',W+20);paint(target,ya)}
+  }else if(from){
+    cr.setAttribute('width',W+40);
+    const t0=performance.now(),D=480;
+    const st=tt=>{const k=Math.min(1,(tt-t0)/D),e=easeIO(k);
+      paint(target.map((p,i)=>[p[0],from[i][1]+(p[1]-from[i][1])*e]),fromT+(ty-fromT)*e);
+      if(k<1)anim=requestAnimationFrame(st)};
+    anim=requestAnimationFrame(st);
+  }else{cr.setAttribute('width',W+40);paint(target,ty)}
 }
 function paintHover(){
   if(!geo)return;
-  const {n,list,key,ra,target,T,B,W}=geo;
-  const qv=$('#qv'),ql=$('#ql'),qd=$('#qd'),tip=$('#tip'),cross=$('#cross'),hd=$('#hdot');
+  const {n,list,key,target,T,B,W}=geo,t=tgt();
+  const tip=$('#tip'),cross=$('#cross'),hd=$('#hdot');
+  if(mode==='bars')$('#barg').querySelectorAll('rect').forEach((r,i)=>r.setAttribute('opacity',hover>=0&&hover!==i?.45:1));
   if(hover>=0&&hover<n){
-    const g=list[hover],[px,py]=target[hover];
-    cross.setAttribute('y1',T-8);cross.setAttribute('y2',B);cross.style.transform=`translateX(${px}px)`;cross.style.opacity=.3;
-    hd.style.transform=`translate(${px}px,${py}px)`;hd.style.opacity=1;
-    tip.textContent=`${fmtShort(g.date)} ${g.atVs} ${g.opp}`;tip.style.opacity=1;
-    tip.style.transform=`translate(calc(${Math.max(64,Math.min(W-64,px))}px - 50%),-4px)`;
-    cancelAnimationFrame(qv._r);qv.dataset.v=g[key];qv.textContent=g[key];ql.textContent=state.stat;
-    const dd=g[key]-ra;qd.innerHTML=`<em>${dd>=0?'▲':'▼'} ${Math.abs(dd).toFixed(1)}</em> vs ${n}-game avg · ${esc(g.res)} ${esc(g.score)}`;
-  }else{
-    cross.style.opacity=0;hd.style.opacity=0;tip.style.opacity=0;
-    tweenNum(qv,ra);ql.textContent=`${state.stat} avg`;
-    const sa=mean(state.games,key),diff=ra-sa;
-    qd.innerHTML=n===state.games.length?`Season average · ${n} games`:`<em>${diff>=0?'▲':'▼'} ${Math.abs(diff).toFixed(1)}</em> vs season avg of ${sa.toFixed(1)}`;
-  }
+    const g=list[hover],[px,py]=target[hover],v=g[key];
+    cross.setAttribute('y1',T-4);cross.setAttribute('y2',B);cross.style.transform=`translateX(${px}px)`;cross.style.opacity=mode==='line'?.3:0;
+    hd.style.transform=`translate(${px}px,${py}px)`;hd.style.opacity=mode==='line'?1:0;
+    hd.setAttribute('fill',v>t?'var(--up)':'var(--down)');
+    tip.innerHTML=`<b style="color:${v>t?'var(--up)':'var(--down)'}">${v} ${state.stat}</b> · ${esc(fmtShort(g.date))} ${g.atVs} ${esc(g.opp)} · ${esc(g.res)} ${esc(g.score)}`;
+    tip.style.opacity=1;
+    const tw=tip.offsetWidth;tip.style.transform=`translate(${Math.max(0,Math.min(W-tw,px-tw/2))}px,${Math.max(-30,Math.min(py,B)-40)}px)`;
+  }else{cross.style.opacity=0;hd.style.opacity=0;tip.style.opacity=0}
 }
 function drawTable(){
   const list=shown();
@@ -398,13 +473,15 @@ function drawTable(){
   let lastP=null;const hasP=list.some(x=>x.playoff);
   $('#tb').innerHTML=list.map((g,i)=>{
     let sep='';if(hasP&&g.playoff!==lastP){sep=`<tr class="sep"><td colspan="14">${g.playoff?'Playoffs':'Regular season'}</td></tr>`;lastP=g.playoff}
-    const c=k=>state.stat===k?' class="sel"':'';
+    const tv=tgt(),sk=keyOf(),c=k=>state.stat===k?` class="sel" style="color:${g[sk]>tv?'var(--up)':'var(--down)'}"`:'';
     return sep+`<tr class="in" style="--i:${Math.min(i,24)}"><td>${esc(fmtDate(g.date))}</td><td><span class="opp"><small>${g.atVs}</small>${g.logo?`<img alt="" src="${esc(g.logo)}">`:''}${esc(g.opp)}</span></td>
       <td class="res"><b class="${esc(g.res)}">${esc(g.res)}</b>${esc(g.score)}</td><td>${esc(g.min)}</td>
       <td${c('PTS')}>${g.points}</td><td${c('REB')}>${g.totalRebounds}</td><td${c('AST')}>${g.assists}</td><td>${esc(g.fg)}</td><td${c('3PM')}>${esc(g.tp)}</td><td>${esc(g.ft)}</td>
       <td>${g.steals}</td><td>${g.blocks}</td><td>${g.turnovers}</td><td>${g.fouls}</td></tr>`}).join('');
 }
 main.addEventListener('click',e=>{
+  const st=e.target.closest('[data-step]');if(st){setTgt(tgt()+(+st.dataset.step)*.5,true);return}
+  const md=e.target.closest('[data-mode]');if(md){if(md.dataset.mode!==mode){mode=md.dataset.mode;try{localStorage.setItem('gl-mode',mode)}catch(_){}disp=null;update(true)}return}
   const b=e.target.closest('[data-n],[data-stat]');if(!b||b.disabled)return;
   if(b.dataset.n)state.n=+b.dataset.n;else state.stat=b.dataset.stat;
   update();
