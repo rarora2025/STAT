@@ -274,8 +274,8 @@ function fill(li,d){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');
   let h='';
   if(mode==='bars'){
-    const hi=Math.max(t,...vals)*1.08||1,slot=W/n,bw=Math.max(1.5,slot*.62),y=v=>B-v/hi*(B-T),ty=y(t);
-    h=vals.map((v,i)=>`<rect x="${(slot*(i+.5)-bw/2).toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(B-y(v)).toFixed(1)}" rx="${Math.min(2,bw/3)}" fill="${v>t?'var(--up)':'var(--down)'}" style="transform-origin:0 ${B}px;transform-box:view-box;animation:barup .6s var(--ease) both;animation-delay:${(i*12)}ms"/>`).join('')
+    const hi=Math.max(t,...vals)*1.08||1,slot=Math.min(W/n,18),off=(W-slot*n)/2,bw=Math.max(1.5,slot*.62),y=v=>B-v/hi*(B-T),ty=y(t);
+    h=vals.map((v,i)=>`<rect x="${(off+slot*(i+.5)-bw/2).toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(B-y(v)).toFixed(1)}" rx="${Math.min(2,bw/3)}" fill="${v>t?'var(--up)':'var(--down)'}" style="transform-origin:0 ${B}px;transform-box:view-box;animation:barup .6s var(--ease) both;animation-delay:${(i*12)}ms"/>`).join('')
       +`<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" stroke="var(--c)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
   }else if(n>1){
     let lo=Math.min(t,...vals),hi=Math.max(t,...vals);const pd=Math.max(1,(hi-lo)*.12);lo=Math.max(0,lo-pd);hi+=pd;
