@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Log</title>
+<meta name="description" content="Search any NBA player and see their current-season game log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clean box-score sheet. No noise, numbers first.
+   IDEA: the page wears the searched player's team colour, like a jersey.
+   PICTURE: a bar strip of the chosen stat, game by game, above the log.
+   COLOUR and TYPE: white sheet, near-black ink, team colour as the one accent. Barlow Condensed for numbers.
+   LAYOUT: search on top, player strip, chart, then the full table. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d0f12);--card:light-dark(#fff,#16191e);--ink:light-dark(#111418,#eef0f3);--mute:light-dark(#68707c,#8a929e);--line:light-dark(#e4e7eb,#262a31);--team:#1d428a;--teamInk:#fff;--win:light-dark(#0f7b3f,#3ccf7c);--loss:light-dark(#c0262d,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.num,th,.big,h1{font-family:"Barlow Condensed",Barlow,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:28px 0 18px}
+.brand{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--mute);margin-bottom:10px}
+.search{position:relative}
+.search input{width:100%;font:500 20px Barlow,sans-serif;padding:16px 18px 16px 50px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);outline:none;transition:border-color .15s}
+.search input:focus{border-color:var(--team)}
+.search svg{position:absolute;left:17px;top:50%;translate:0 -50%;color:var(--mute)}
+.sugg{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgb(0 0 0/.15);list-style:none;margin:0;padding:6px;display:none}
+.sugg.on{display:block}
+.sugg li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.sugg li[aria-selected=true],.sugg li:hover{background:light-dark(#eef1f5,#20242b)}
+.sugg img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line)}
+.sugg small{color:var(--mute);margin-left:auto;font-size:14px}
+.player{display:flex;align-items:flex-end;gap:18px;background:var(--team);color:var(--teamInk);border-radius:18px;padding:20px 22px 0;margin-top:8px;overflow:hidden}
+.player img{width:130px;height:95px;object-fit:cover;object-position:top;flex:none;align-self:flex-end}
+.player .meta{padding-bottom:18px;flex:1}
+.player h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.02;font-weight:700}
+.player .sub{opacity:.85;font-size:16px}
+.avgs{display:flex;gap:clamp(14px,3vw,30px);padding-bottom:18px;flex-wrap:wrap}
+.avgs div{text-align:center}
+.avgs .big{font-size:30px;font-weight:700;line-height:1}
+.avgs span{display:block;font-size:13px;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 15px "Barlow Condensed",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.search input:focus-visible,th button:focus-visible{outline:3px solid var(--team);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.chart{padding:18px 14px 10px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.col i{display:block;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:var(--team);transform-origin:bottom;animation:grow .4s ease-out both}
+.col.L i{opacity:.45}
+.col b{font:600 13px "Barlow Condensed",sans-serif;margin-bottom:3px}
+.col em{font:500 11px Barlow,sans-serif;font-style:normal;color:var(--mute);margin-top:5px;white-space:nowrap}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.col i{animation:none}}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;font-size:14px;color:var(--mute);text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--card)}
+th button{all:unset;cursor:pointer}
+th.sel{color:var(--ink)}td.sel{font-weight:700;background:color-mix(in srgb,var(--team) 16%,transparent)}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-size:17px}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+td:first-child{font-family:Barlow,sans-serif;font-size:15px;color:var(--mute)}
+.opp{display:inline-flex;align-items:center;gap:6px;font-family:Barlow,sans-serif;font-size:15px;font-weight:600}
+.opp img{width:22px;height:22px}
+.opp small{color:var(--mute);font-weight:500;width:14px}
+.W{color:var(--win)}.L{color:var(--loss)}
+tr.sep td{background:light-dark(#f7f8fa,#1b1f25);font:600 13px Barlow,sans-serif;color:var(--mute);text-align:left;padding:6px 10px}
+.msg{padding:50px 20px;text-align:center;color:var(--mute)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--team);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(1turn)}}
+footer{color:var(--mute);font-size:13px;padding:22px 0 40px}
+footer a{color:inherit}
+@media(max-width:600px){.player{flex-direction:column;align-items:flex-start;padding-top:16px}.player img{order:-1;width:96px;height:70px;margin-bottom:-6px}.avgs .big{font-size:24px}.col em{display:none}.bars{gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">NBA GAME LOG</div>
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search any NBA player" autocomplete="off" spellcheck="false" aria-label="Player name" role="combobox" aria-controls="sugg" aria-expanded="false">
+      <ul id="sugg" class="sugg" role="listbox"></ul>
+    </div>
+  </header>
+  <main id="main"><div class="msg">Type a player's name to see this season's game log.</div></main>
+  <footer>Data from ESPN's public stats feed. Current NBA season, regular season and playoffs.</footer>
+</div>
+<script>
+{
+const API='https://site.web.api.espn.com/apis/common/v3';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=$('#q'),sugg=$('#sugg'),main=$('#main');
+const CHART=[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm'],['PRA','pra']];
+let state={games:[],range:'all',stat:'PTS',player:null};
+let items=[],sel=-1,timer,reqId=0;
+
+/* ---------- search ---------- */
+q.addEventListener('input',()=>{clearTimeout(timer);const v=q.value.trim();if(v.length<2){hide();return}timer=setTimeout(()=>search(v),180)});
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;paintSugg()}
+  else if(e.key==='Enter'){e.preventDefault();const it=items[sel<0?0:sel];if(it)pick(it)}
+  else if(e.key==='Escape')hide();
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))hide()});
+async function search(v){
+  const id=++reqId;
+  try{
+    const r=await fetch(`${API}/search?query=${encodeURIComponent(v)}&limit=8&type=player&sport=basketball&league=nba`);
+    const j=await r.json();if(id!==reqId)return;
+    items=(j.items||[]).filter(i=>i.league==='nba').sort((a,b)=>(b.isActive?1:0)-(a.isActive?1:0)).slice(0,8);
+    sel=items.length?0:-1;paintSugg();
+  }catch(e){if(id===reqId){items=[];sugg.innerHTML='<li>Search is unavailable right now.</li>';show()}}
+}
+function teamOf(i){const t=(i.teamRelationships||[])[0];return t?.core?.abbreviation||t?.displayName||''}
+function paintSugg(){
+  if(!items.length){sugg.innerHTML='<li style="cursor:default">No NBA players found</li>';show();return}
+  sugg.innerHTML=items.map((i,k)=>`<li role="option" data-k="${k}" aria-selected="${k===sel}"><img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(i.id)}.png&w=96&h=70" onerror="this.style.visibility='hidden'"><span>${esc(i.displayName)}</span><small>${esc(teamOf(i))}</small></li>`).join('');
+  show();
+}
+sugg.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-k]');if(li){e.preventDefault();pick(items[+li.dataset.k])}});
+function show(){sugg.classList.add('on');q.setAttribute('aria-expanded','true')}
+function hide(){sugg.classList.remove('on');q.setAttribute('aria-expanded','false')}
+function pick(it){hide();q.value=it.displayName;q.blur();load(it.id)}
+
+/* ---------- load player ---------- */
+async function load(id){
+  const my=++reqId;
+  main.innerHTML='<div class="msg"><div class="spin"></div>Loading game log…</div>';
+  try{
+    const [aR,gR]=await Promise.all([fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}`),fetch(`${API}/sports/basketball/nba/athletes/${encodeURIComponent(id)}/gamelog`)]);
+    const a=(await aR.json()).athlete||{};const g=await gR.json();
+    if(my!==reqId)return;
+    state.player=a;state.games=parseLog(g,a);state.range='all';
+    try{localStorage.setItem('gl-last',JSON.stringify({id,name:a.displayName}))}catch(e){}
+    location.hash=String(id).replace(/\D/g,'');
+    const c=a.team?.color;document.documentElement.style.setProperty('--team',c?'#'+c:'#1d428a');
+    document.documentElement.style.setProperty('--teamInk',c&&lum(c)>.6?'#111':'#fff');
+    document.title=(a.displayName||'Player')+' game log';
+    render();
+  }catch(e){if(my===reqId)main.innerHTML='<div class="msg">Couldn\'t load this player. Check your connection and try again.</div>'}
+}
+function lum(h){const n=parseInt(h,16);const r=n>>16&255,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)/255}
+function parseLog(g,a){
+  const names=g.names||[];const ix=k=>names.indexOf(k);
+  const out=[];
+  for(const st of g.seasonTypes||[]){
+    if(/preseason/i.test(st.displayName||''))continue;
+    const playoff=/post|playoff/i.test(st.displayName||'');
+    for(const cat of st.categories||[]){
+      if(cat.type!=='event')continue;
+      for(const e of cat.events||[]){
+        const ev=(g.events||{})[e.eventId];if(!ev)continue;
+        const s=e.stats||[];const v=k=>s[ix(k)]??'';
+        const n=k=>parseFloat(v(k))||0;
+        const home=ev.team?.id===ev.homeTeamId;
+        const mine=home?ev.homeTeamScore:ev.awayTeamScore,theirs=home?ev.awayTeamScore:ev.homeTeamScore;
+        const tp=String(v('threePointFieldGoalsMade-threePointFieldGoalsAttempted'));
+        out.push({id:e.eventId,date:new Date(ev.gameDate),atVs:ev.atVs==='@'?'@':'vs',opp:ev.opponent?.abbreviation||'',logo:ev.opponent?.logo||'',res:ev.gameResult||'',score:`${mine}-${theirs}`,playoff,
+          min:v('minutes'),fg:v('fieldGoalsMade-fieldGoalsAttempted'),tp,ft:v('freeThrowsMade-freeThrowsAttempted'),
+          points:n('points'),totalRebounds:n('totalRebounds'),assists:n('assists'),steals:n('steals'),blocks:n('blocks'),turnovers:n('turnovers'),fouls:n('fouls'),
+          '3pm':parseInt(tp)||0,pra:n('points')+n('totalRebounds')+n('assists')});
+      }
+    }
+  }
+  return out.sort((x,y)=>y.date-x.date);
+}
+
+/* ---------- render ---------- */
+const fmtDate=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'});
+function shown(){const g=state.games;return state.range==='all'?g:g.slice(0,+state.range)}
+function avg(list,k){return list.length?(list.reduce((s,x)=>s+x[k],0)/list.length).toFixed(1):'–'}
+function render(){
+  const a=state.player,list=shown();
+  const sub=[a.team?.displayName,a.jersey?'#'+a.jersey:'',a.position?.abbreviation].filter(Boolean).map(esc).join(' · ');
+  const head=`<section class="player">
+    <img alt="" src="https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${esc(a.id)}.png&w=350&h=254" onerror="this.style.display='none'">
+    <div class="meta"><h1>${esc(a.displayName||'')}</h1><div class="sub">${sub}</div></div>
+    <div class="avgs">${[['PTS','points'],['REB','totalRebounds'],['AST','assists'],['3PM','3pm']].map(([l,k])=>`<div><div class="big">${avg(list,k)}</div><span>${l}</span></div>`).join('')}</div>
+  </section>`;
+  if(!state.games.length){main.innerHTML=head+'<div class="card msg" style="margin-top:22px">No games played yet this season.</div>';return}
+  const ranges=[['all',`All ${state.games.length}`],['10','Last 10'],['5','Last 5']].filter(([r])=>r==='all'||state.games.length>+r);
+  const ctrl=`<div class="bar">
+    <div class="chips" aria-label="Games">${ranges.map(([r,l])=>`<button class="chip" data-range="${r}" aria-pressed="${state.range===r}">${l}</button>`).join('')}</div>
+    <div class="chips" aria-label="Chart stat">${CHART.map(([l])=>`<button class="chip" data-stat="${l}" aria-pressed="${state.stat===l}">${l}</button>`).join('')}</div>
+  </div>`;
+  const key=CHART.find(c=>c[0]===state.stat)[1];
+  const chron=[...list].reverse();const max=Math.max(1,...chron.map(g=>g[key]));
+  const chart=`<div class="card chart"><div class="bars">${chron.map(g=>`<div class="col ${esc(g.res)}" title="${esc(fmtDate(g.date))} ${g.atVs} ${esc(g.opp)}: ${g[key]} ${state.stat}"><b>${g[key]}</b><i style="height:${Math.max(2,g[key]/max*100*0.82)}%"></i><em>${esc(g.opp)}</em></div>`).join('')}</div>
+    <div class="legend">${state.stat} by game, oldest to newest. Faded bars are losses. Average: ${avg(list,key)}</div></div>`;
+  const cols=[['Date'],['Opp'],['Result'],['MIN'],['PTS','points'],['REB','totalRebounds'],['AST','assists'],['FG'],['3PT','3pm'],['FT'],['STL'],['BLK'],['TO'],['PF']];
+  let lastP=null;
+  const rows=list.map(g=>{
+    let sep='';if(list.some(x=>x.playoff)&&g.playoff!==lastP){sep=`<tr class="sep"><td colspan="14">${g.playoff?'Playoffs':'Regular season'}</td></tr>`;lastP=g.playoff}
+    const c=k=>state.stat===k?' class="sel"':'';
+    return sep+`<tr><td>${esc(fmtDate(g.date))}</td><td><span class="opp"><small>${g.atVs}</small>${g.logo?`<img alt="" src="${esc(g.logo)}">`:''}${esc(g.opp)}</span></td>
+      <td><span class="${esc(g.res)}">${esc(g.res)}</span> ${esc(g.score)}</td><td>${esc(g.min)}</td>
+      <td${c('PTS')}>${g.points}</td><td${c('REB')}>${g.totalRebounds}</td><td${c('AST')}>${g.assists}</td><td>${esc(g.fg)}</td><td${c('3PM')}>${esc(g.tp)}</td><td>${esc(g.ft)}</td>
+      <td>${g.steals}</td><td>${g.blocks}</td><td>${g.turnovers}</td><td>${g.fouls}</td></tr>`}).join('');
+  const table=`<div class="card scroll"><table><thead><tr>${cols.map(([l])=>{const s=CHART.some(c=>c[0]===l||(l==='3PT'&&c[0]==='3PM'));const id=l==='3PT'?'3PM':l;return `<th${state.stat===id?' class="sel"':''}>${s?`<button data-stat="${id}">${l}</button>`:l}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  main.innerHTML=head+ctrl+chart+table;
+}
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-range],[data-stat]');if(!b)return;
+  if(b.dataset.range)state.range=b.dataset.range;else state.stat=b.dataset.stat;
+  render();
+});
+
+/* ---------- start ---------- */
+const startId=location.hash.slice(1).replace(/\D/g,'');
+let last=null;try{last=JSON.parse(localStorage.getItem('gl-last')||'null')}catch(e){}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).replace(/\D/g,'');if(h&&String(state.player?.id)!==h)load(h)});
+if(startId)load(startId);else if(last?.id){q.value=last.name||'';load(last.id)}
+q.focus();
+}
+</script>
+</body>
+</html>
